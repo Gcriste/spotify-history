@@ -9,7 +9,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck:scripts": "tsc -p scripts/tsconfig.json",
+    "ingest:charts": "node --env-file=.env scripts/ingest-charts.mts"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.0",

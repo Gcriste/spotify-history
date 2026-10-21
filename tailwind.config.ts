@@ -9,12 +9,12 @@ const config: Config = {
         primary: ['Inter', ...defaultTheme.fontFamily.sans]
       },
       colors: {
-        primary: '#1877F2',
-        secondary: '#1C3A83',
-        accent: '#A8D1FF',
-        background: '#F0F2F5',
-        text: '#050505',
-        danger: '#e53e3e'
+        primary: '#8B5CF6',
+        secondary: '#27272A',
+        accent: '#A78BFA',
+        background: '#09090B',
+        text: '#FAFAFA',
+        danger: '#F87171'
       },
       keyframes: {
         flicker: {

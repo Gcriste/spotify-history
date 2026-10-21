@@ -1,0 +1,21 @@
+{
+  // The root tsconfig's `**/*.ts` include does not match `.mts`, so these
+  // scripts need their own project to be typechecked at all.
+  //
+  // They are plain Node programs, not bundled app code: `nodenext` resolution
+  // matches how Node actually loads them, and `allowImportingTsExtensions`
+  // permits the explicit `./x.mts` specifiers that Node requires at runtime.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "ES2023",
+    "lib": ["esnext"],
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "incremental": false
+  },
+  "include": ["**/*.mts"],
+  "exclude": []
+}
