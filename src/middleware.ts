@@ -18,8 +18,6 @@ export function middleware(request: NextRequest) {
   return NextResponse.redirect(loginUrl)
 }
 
-// Nothing is protected yet. Add route patterns here as protected pages land,
-// e.g. ['/history/:path*', '/profile/:path*'].
 export const config = {
-  matcher: []
+  matcher: ['/profile/:path*']
 }
