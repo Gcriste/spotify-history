@@ -32,7 +32,7 @@ module.exports = {
   rules: {
     'react/react-in-jsx-scope': 'off',
     'no-prototype-builtins': 'off',
-    'no-console': ['error', { allow: ['info', 'error'] }],
+    'no-console': ['warn', { allow: ['info', 'error'] }],
     'no-unused-vars': 'off',
     '@typescript-eslint/explicit-function-return-type': 'off',
     '@typescript-eslint/no-empty-function': ['warn'],

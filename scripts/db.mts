@@ -134,23 +134,44 @@ export const upsertTracks = (pool: pg.Pool, rows: Row[]) =>
        updated_at  = now()`
   )
 
+/**
+ * `rankOffset` is the absolute position of this page's first entry. The API
+ * numbers every page from 1, so without it a paged chart's five pages all
+ * claim ranks 1..200. Zero for every single-page chart.
+ */
 export const insertSnapshot = async (
   pool: pg.Pool,
   chartType: string,
-  scope: { country?: string; tag?: string; sourceArtistId?: string } = {}
+  scope: { country?: string; tag?: string; sourceArtistId?: string } = {},
+  rankOffset = 0
 ): Promise<number> => {
   const { rows } = await pool.query<{ id: string }>(
-    `insert into chart_snapshots (chart_type, country, tag, source_artist_id)
-     values ($1, $2, $3, $4)
+    `insert into chart_snapshots
+       (chart_type, country, tag, source_artist_id, rank_offset)
+     values ($1, $2, $3, $4, $5)
      returning id`,
     [
       chartType,
       scope.country ?? null,
       scope.tag ?? null,
-      scope.sourceArtistId ?? null
+      scope.sourceArtistId ?? null,
+      rankOffset
     ]
   )
   return Number(rows[0].id)
+}
+
+/**
+ * Must run after every ingest, or the grid serves the previous run's
+ * aggregates. CONCURRENTLY needs a view populated at least once, so the
+ * blocking form is the fallback.
+ */
+export const refreshArtistStats = async (pool: pg.Pool) => {
+  try {
+    await pool.query('refresh materialized view concurrently artist_stats')
+  } catch {
+    await pool.query('refresh materialized view artist_stats')
+  }
 }
 
 export const insertChartEntries = (pool: pg.Pool, rows: Row[]) =>

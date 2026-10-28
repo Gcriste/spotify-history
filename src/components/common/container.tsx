@@ -12,7 +12,7 @@ const Container: FC<ContainerProps> = ({ title, subtitle, children }) => {
     <Flex
       direction="col"
       gap="gap-8"
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6"
+      className="mx-auto px-4 sm:px-6 lg:px-8 py-6"
     >
       <Text variant="heading" size="xLarge">
         {title}

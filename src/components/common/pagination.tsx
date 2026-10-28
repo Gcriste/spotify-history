@@ -1,6 +1,7 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import Box from './box'
 import Button from './button'
+import Text from './text'
 
 type PaginationProps = {
   currentPage: number
@@ -8,12 +9,55 @@ type PaginationProps = {
   onPageChange: (page: number) => void
 }
 
+/** A page number to render, or a `...` standing in for a run of them. */
+type PageItem = number | 'gap-start' | 'gap-end'
+
+/** Pages shown either side of the current one. */
+const WINDOW = 1
+
+/**
+ * Widest the strip ever gets: first, last, the window, and a page on each side
+ * of it. Below this there is nothing to elide, so every page is listed and the
+ * gaps would be lying about pages that do fit.
+ */
+const MAX_SLOTS = 2 * WINDOW + 5
+
+/**
+ * First page, last page, and a window around the current one.
+ *
+ * Listing every page was fine when nothing used this component; against the
+ * artists table it would mean 201 buttons -- rebuilt on every render -- for a
+ * strip nobody can scan anyway.
+ *
+ * The two gaps get distinct names rather than a shared 'gap' so React keys
+ * stay stable without falling back to the array index.
+ */
+const buildPages = (currentPage: number, totalPages: number): PageItem[] => {
+  if (totalPages <= MAX_SLOTS) {
+    return Array.from({ length: Math.max(totalPages, 0) }, (_, i) => i + 1)
+  }
+
+  const start = Math.max(2, currentPage - WINDOW)
+  const end = Math.min(totalPages - 1, currentPage + WINDOW)
+
+  const items: PageItem[] = [1]
+  if (start > 2) items.push('gap-start')
+  for (let page = start; page <= end; page += 1) items.push(page)
+  if (end < totalPages - 1) items.push('gap-end')
+  items.push(totalPages)
+
+  return items
+}
+
 const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
   onPageChange
 }) => {
-  const pages = Array.from({ length: totalPages }, (_, index) => index + 1)
+  const pages = useMemo(
+    () => buildPages(currentPage, totalPages),
+    [currentPage, totalPages]
+  )
 
   const handlePageClick = useCallback(
     (page: number) => () => {
@@ -28,24 +72,34 @@ const Pagination: React.FC<PaginationProps> = ({
     <Box className="flex items-center justify-center space-x-2">
       <Button
         onClick={handlePageClick(currentPage - 1)}
-        disabled={currentPage === 1}
+        disabled={currentPage <= 1}
         variant="outline"
+        aria-label="Previous page"
       >
         &lt;
       </Button>
-      {pages.map(page => (
-        <Button
-          key={page}
-          onClick={handlePageClick(page)}
-          variant={page === currentPage ? 'primary' : 'outline'}
-        >
-          {page}
-        </Button>
-      ))}
+      {pages.map(page =>
+        typeof page === 'number' ? (
+          <Button
+            key={page}
+            onClick={handlePageClick(page)}
+            variant={page === currentPage ? 'primary' : 'outline'}
+            aria-label={`Page ${page}`}
+            aria-current={page === currentPage ? 'page' : undefined}
+          >
+            {page}
+          </Button>
+        ) : (
+          <Text key={page} variant="caption" size="small">
+            &hellip;
+          </Text>
+        )
+      )}
       <Button
         onClick={handlePageClick(currentPage + 1)}
-        disabled={currentPage === totalPages}
+        disabled={currentPage >= totalPages}
         variant="outline"
+        aria-label="Next page"
       >
         &gt;
       </Button>

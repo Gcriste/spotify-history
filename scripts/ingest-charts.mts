@@ -30,12 +30,16 @@ import {
   createPool,
   insertChartEntries,
   insertSnapshot,
+  refreshArtistStats,
   reportCounts,
   upsertAlbums,
   upsertArtists,
   upsertTracks,
   type Row
 } from './db.mts'
+
+/** The rank offset is derived from this; drifting apart corrupts every rank. */
+const GLOBAL_PAGE_SIZE = 200
 
 type RawArtist = {
   name: string
@@ -251,6 +255,8 @@ const main = async () => {
   const pending: {
     chartType: string
     scope: { country?: string; tag?: string; sourceArtistId?: string }
+    /** See `insertSnapshot`. Only the paged global charts set it. */
+    rankOffset: number
     entries: Omit<Row, 'snapshot_id'>[]
   }[] = []
 
@@ -260,7 +266,8 @@ const main = async () => {
     chartType: string,
     scope: { country?: string; tag?: string },
     raws: RawArtist[],
-    withMetrics = false
+    withMetrics = false,
+    rankOffset = 0
   ) => {
     const entries = raws
       .map((raw, index) => {
@@ -277,14 +284,15 @@ const main = async () => {
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
 
-    if (entries.length) pending.push({ chartType, scope, entries })
+    if (entries.length) pending.push({ chartType, scope, rankOffset, entries })
   }
 
   const addTrackChart = (
     chartType: string,
     scope: { country?: string; tag?: string; sourceArtistId?: string },
     raws: RawTrack[],
-    withMetrics = false
+    withMetrics = false,
+    rankOffset = 0
   ) => {
     const entries = raws
       .map((raw, index) => {
@@ -302,24 +310,38 @@ const main = async () => {
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
 
-    if (entries.length) pending.push({ chartType, scope, entries })
+    if (entries.length) pending.push({ chartType, scope, rankOffset, entries })
   }
 
   // --- 1. Global charts ----------------------------------------------------
   console.info(`Global charts (${globalPages} pages each)...`)
   for (let page = 1; page <= globalPages; page++) {
+    const rankOffset = (page - 1) * GLOBAL_PAGE_SIZE
+
     const artists = await lastfm<{ artists?: { artist?: RawArtist[] } }>(
       'chart.getTopArtists',
-      { page, limit: 200 }
+      { page, limit: GLOBAL_PAGE_SIZE }
     )
     // The only globally-scoped artist/track metrics in the whole ingest.
-    addArtistChart('global_artists', {}, asArray(artists.artists?.artist), true)
+    addArtistChart(
+      'global_artists',
+      {},
+      asArray(artists.artists?.artist),
+      true,
+      rankOffset
+    )
 
     const tracks = await lastfm<{ tracks?: { track?: RawTrack[] } }>(
       'chart.getTopTracks',
-      { page, limit: 200 }
+      { page, limit: GLOBAL_PAGE_SIZE }
     )
-    addTrackChart('global_tracks', {}, asArray(tracks.tracks?.track), true)
+    addTrackChart(
+      'global_tracks',
+      {},
+      asArray(tracks.tracks?.track),
+      true,
+      rankOffset
+    )
   }
   console.info(`  catalog so far: ${catalog.size.toLocaleString()} entities`)
 
@@ -416,6 +438,7 @@ const main = async () => {
         pending.push({
           chartType: 'artist_top_albums',
           scope: { sourceArtistId },
+          rankOffset: 0,
           entries: albumEntries
         })
       }
@@ -444,14 +467,17 @@ const main = async () => {
 
   console.info(`\nWriting ${pending.length.toLocaleString()} chart snapshots...`)
   let entryCount = 0
-  for (const { chartType, scope, entries } of pending) {
-    const snapshotId = await insertSnapshot(pool, chartType, scope)
+  for (const { chartType, scope, rankOffset, entries } of pending) {
+    const snapshotId = await insertSnapshot(pool, chartType, scope, rankOffset)
     entryCount += await insertChartEntries(
       pool,
       entries.map(entry => ({ ...entry, snapshot_id: snapshotId }))
     )
   }
   console.info(`  chart entries: ${entryCount.toLocaleString()}`)
+
+  console.info('\nRefreshing artist_stats...')
+  await refreshArtistStats(pool)
 
   await reportCounts(pool)
   await pool.end()

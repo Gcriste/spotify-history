@@ -1,6 +1,16 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { DEFAULT_LIMIT, MAX_LIMIT, selectTopArtists } from '@/lib/artists'
+import {
+  DEFAULT_DIRECTION,
+  DEFAULT_LIMIT,
+  DEFAULT_SORT,
+  DIRECTIONS,
+  MAX_LIMIT,
+  MAX_SEARCH_LENGTH,
+  SORT_FIELDS
+} from '@/lib/artist-query'
+import { getOwnerKey } from '@/lib/owner'
+import { selectTopArtists } from '@/lib/artists'
 
 /**
  * Without this, Next evaluates the handler during `next build` and tries to
@@ -29,19 +39,44 @@ const clampParam = (
 }
 
 /**
- * A page of artists, most-played first.
+ * Resolves a query param against a whitelist.
  *
- * No auth: this is global public chart data, not per-user. The middleware
- * matcher covers only `/profile`, so nothing guards this route.
+ * Anything unrecognised falls back silently rather than 400-ing, matching how
+ * `clampParam` already treats junk -- and, for `sort`, the fallback is what
+ * keeps a hand-crafted param out of the `order by` clause.
+ */
+const parseEnum = <T extends string>(
+  raw: string | null,
+  allowed: readonly T[],
+  fallback: T
+): T => (allowed.includes(raw as T) ? (raw as T) : fallback)
+
+/**
+ * A page of artists, most-played first by default.
+ *
+ * Sorting and filtering are server-side on purpose: the grid only ever holds
+ * one page, so sorting what it has would rank 50 rows and call it the top of
+ * 10,012.
+ *
+ * Public, but session-aware: the chart data is global while the `favorited`
+ * and `notes` columns are joined per user. Signed out, `getOwnerKey()` returns
+ * `''` and those columns come back empty rather than 401-ing a public page.
  */
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams
 
   const limit = clampParam(params.get('limit'), DEFAULT_LIMIT, 1, MAX_LIMIT)
   const offset = clampParam(params.get('offset'), 0, 0, Number.MAX_SAFE_INTEGER)
+  const sort = parseEnum(params.get('sort'), SORT_FIELDS, DEFAULT_SORT)
+  const direction = parseEnum(params.get('dir'), DIRECTIONS, DEFAULT_DIRECTION)
+  const search = (params.get('search') ?? '').trim().slice(0, MAX_SEARCH_LENGTH)
 
   try {
-    const page = await selectTopArtists({ limit, offset })
+    const ownerKey = await getOwnerKey()
+    const page = await selectTopArtists(
+      { limit, offset, sort, direction, search },
+      ownerKey
+    )
     return NextResponse.json(page)
   } catch (error) {
     console.error('GET /api/artists failed', error)
