@@ -11,7 +11,7 @@ export const NameCell = (info: Cell) => {
       target="_blank"
       rel="noreferrer"
       onClick={stopPropagation}
-      className="font-medium text-gray-800 underline-offset-2 hover:text-primary hover:underline"
+      className="font-medium text-foreground underline-offset-2 hover:text-primary hover:underline"
     >
       {name}
     </a>

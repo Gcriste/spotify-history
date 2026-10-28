@@ -53,9 +53,9 @@ const SCREEN_READER_INSTRUCTIONS = {
 }
 
 const HANDLE_CLASS =
-  'cursor-grab touch-none rounded p-1 text-gray-400 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+  'cursor-grab touch-none rounded p-1 text-faint hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 const ICON_BUTTON_CLASS =
-  'rounded p-1 text-gray-400 hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+  'rounded p-1 text-faint hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 type SortableRowProps = {
   id: string
@@ -94,12 +94,12 @@ const SortableRow = ({
     <li
       ref={setNodeRef}
       style={style}
-      className={`flex items-center gap-2 rounded border bg-white px-2 py-1.5 ${
-        isDragging ? 'z-10 border-primary shadow-md' : 'border-gray-200'
+      className={`flex items-center gap-2 rounded border bg-surface-hover px-2 py-1.5 ${
+        isDragging ? 'z-10 border-primary shadow-md' : 'border-border'
       }`}
     >
       {locked ? (
-        <span className="p-1 text-gray-200">
+        <span className="p-1 text-border-strong">
           <FaGripVertical aria-hidden className="h-3.5 w-3.5" />
         </span>
       ) : (
@@ -117,7 +117,7 @@ const SortableRow = ({
         </button>
       )}
 
-      <span className="flex-1 truncate text-sm text-gray-700">{label}</span>
+      <span className="flex-1 truncate text-sm text-body">{label}</span>
 
       {locked ? (
         <Text variant="caption" size="small">
@@ -158,8 +158,8 @@ const CatalogRow = ({
     <label
       className={`flex items-center gap-2 rounded px-2 py-1 text-sm ${
         locked
-          ? 'text-gray-400'
-          : 'cursor-pointer text-gray-700 hover:bg-gray-50'
+          ? 'text-faint'
+          : 'cursor-pointer text-body hover:bg-surface-hover'
       }`}
     >
       <input
@@ -167,7 +167,7 @@ const CatalogRow = ({
         checked={checked}
         disabled={locked}
         onChange={handleChange}
-        className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+        className="h-4 w-4 rounded border-border-strong text-primary focus:ring-primary"
       />
       <span className="truncate">{label}</span>
     </label>
@@ -345,7 +345,7 @@ const ColumnConfigModal = ({
           <div className="mt-2 flex flex-col gap-3">
             {byGroup.map(section => (
               <div key={section.group}>
-                <h3 className="sticky top-0 z-10 bg-white py-1 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                <h3 className="sticky top-0 z-10 bg-surface py-1 text-xs font-semibold uppercase tracking-wide text-muted">
                   {section.group}
                 </h3>
                 {section.prefs.map(pref => (
@@ -400,7 +400,7 @@ const ColumnConfigModal = ({
       </Modal.Body>
 
       {(error || !canSave) && (
-        <div className="border-t border-gray-200 px-5 pt-3">
+        <div className="border-t border-border px-5 pt-3">
           {error ? (
             <Text variant="error">{error}</Text>
           ) : (

@@ -14,7 +14,7 @@ type AuthFormValues = {
 }
 
 const inputClass =
-  'w-full p-2 border border-gray-300 rounded mb-2 focus:outline-none focus:border-blue-500'
+  'w-full p-2 border border-border-strong rounded mb-2 focus:outline-none focus:border-primary'
 
 const LoginForm = () => {
   const router = useRouter()

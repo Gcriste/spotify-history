@@ -90,7 +90,7 @@ const ProfileForm = () => {
 
       <div className="mt-3">
         <Text size="small">Email</Text>
-        <div className="w-full p-2 border border-gray-200 rounded bg-gray-50 mt-1">
+        <div className="w-full p-2 border border-border rounded bg-surface mt-1">
           <Text>{email ?? ''}</Text>
         </div>
         <Text variant="caption">

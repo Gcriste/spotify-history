@@ -10,19 +10,19 @@ import { FaTimes } from 'react-icons/fa'
 import type { ReactNode } from 'react'
 
 // Module scope: plain strings, so no new prop identity on each render.
-const BACKDROP_CLASS = 'fixed inset-0 bg-black/40'
+const BACKDROP_CLASS = 'fixed inset-0 bg-black/70'
 const VIEWPORT_CLASS =
   'fixed inset-0 flex items-center justify-center overflow-y-auto p-4'
 // `flex-col` + a capped height is what lets Body scroll on its own while
 // Title and Footer stay pinned. Don't let a caller's className undo it.
 const PANEL_CLASS =
-  'relative flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none'
+  'relative flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-md bg-surface shadow-lg ring-1 ring-white/10 focus:outline-none'
 const CLOSE_BUTTON_CLASS =
-  'absolute right-3 top-3 rounded p-1 text-gray-500 transition duration-200 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
+  'absolute right-3 top-3 rounded p-1 text-muted transition duration-200 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 // `pr-12` keeps the heading clear of the close button.
-const TITLE_CLASS = 'px-5 pb-3 pr-12 pt-5 text-lg font-semibold text-gray-800'
-const BODY_CLASS = 'flex-1 overflow-y-auto px-5 py-4 text-gray-600'
-const FOOTER_CLASS = 'flex justify-end gap-2 border-t border-gray-200 px-5 py-4'
+const TITLE_CLASS = 'px-5 pb-3 pr-12 pt-5 text-lg font-semibold text-foreground'
+const BODY_CLASS = 'flex-1 overflow-y-auto px-5 py-4 text-body'
+const FOOTER_CLASS = 'flex justify-end gap-2 border-t border-border px-5 py-4'
 
 const panelSizeStyles = {
   small: 'max-w-sm',

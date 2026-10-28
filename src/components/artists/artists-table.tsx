@@ -29,12 +29,12 @@ const SKELETON_ROWS = Array.from({ length: PAGE_SIZE }, (_, index) => index)
 
 /**
  * Opaque, not `bg-primary/10`: a translucent sticky cell lets the columns it
- * covers show straight through. violet-50 is what `primary` at 10% renders as
- * over white.
+ * covers show straight through. `surface-selected` is what `primary` at 10%
+ * renders as over `surface`.
  */
 const stickyCellClass = (selected: boolean) =>
-  `sticky left-0 z-10 border-r border-gray-200 ${
-    selected ? 'bg-violet-50' : 'bg-white group-hover:bg-gray-50'
+  `sticky left-0 z-10 border-r border-border ${
+    selected ? 'bg-surface-selected' : 'bg-surface group-hover:bg-surface-hover'
   }`
 
 type ArtistTableRowProps = {
@@ -71,13 +71,13 @@ const ArtistTableRow = ({ row, selected, onSelect }: ArtistTableRowProps) => {
       onClick={handleSelect}
       onKeyDown={handleKeyDown}
       className={`group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${
-        selected ? 'bg-primary/10' : 'hover:bg-gray-50'
+        selected ? 'bg-primary/10' : 'hover:bg-surface-hover'
       }`}
     >
       {row.getVisibleCells().map(cell => (
         <td
           key={cell.id}
-          className={`border-b border-gray-100 px-3 py-2 text-sm text-gray-600 ${
+          className={`border-b border-border-subtle px-3 py-2 text-sm text-body ${
             NUMERIC_COLUMN_IDS.has(cell.column.id)
               ? 'text-right tabular-nums'
               : ''
@@ -109,6 +109,7 @@ const ArtistsTable = () => {
     query,
     sorting,
     pageIndex,
+    pageSize,
     searchInput,
     search,
     sortNotice,
@@ -117,6 +118,7 @@ const ArtistsTable = () => {
     handleSearchChange,
     handleSortingChange,
     handlePageChange,
+    handlePageSizeChange,
     resetSort
   } = useArtistQueryState(isSignedIn)
 
@@ -191,7 +193,7 @@ const ArtistsTable = () => {
             onChange={handleSearchChange}
             placeholder="Search artists..."
             aria-label="Search artists"
-            className="w-full max-w-sm rounded border-gray-400 text-sm focus:border-primary focus:ring-primary"
+            className="w-full max-w-sm rounded border-border-strong text-sm focus:border-primary focus:ring-primary"
           />
           <Button variant="outline" size="small" onClick={prefs.handleOpen}>
             <span className="inline-flex items-center gap-2">
@@ -207,7 +209,9 @@ const ArtistsTable = () => {
           </Text>
         )}
 
-        <div className="w-full overflow-x-auto rounded border border-gray-200">
+        {/* The sticky first column paints `bg-surface`, so the rows it sits
+          over have to share that ground rather than the page's. */}
+        <div className="w-full overflow-x-auto rounded border border-border bg-surface">
           {/* `role="grid"` rather than the implicit `table`, so the rows may
             carry `aria-selected`. `border-separate` because collapsed borders
             belong to the table, so a sticky cell's border vanishes when it
@@ -231,9 +235,9 @@ const ArtistsTable = () => {
                     {visibleColumns.map(column => (
                       <td
                         key={column.id}
-                        className="border-b border-gray-100 px-3 py-2"
+                        className="border-b border-border-subtle px-3 py-2"
                       >
-                        <div className="h-4 rounded bg-[linear-gradient(90deg,#f3f4f6_0px,#e5e7eb_300px,#f3f4f6_600px)] bg-[length:1400px_100%] animate-shimmer" />
+                        <div className="h-4 rounded bg-[linear-gradient(90deg,#27272a_0px,#3f3f46_300px,#27272a_600px)] bg-[length:1400px_100%] animate-shimmer" />
                       </td>
                     ))}
                   </tr>
@@ -279,6 +283,8 @@ const ArtistsTable = () => {
               currentPage={pageIndex + 1}
               totalPages={page.totalPages}
               onPageChange={handlePageChange}
+              pageSize={pageSize}
+              onPageSizeChange={handlePageSizeChange}
             />
             <Text variant="caption" size="small">
               Showing {page.firstRow.toLocaleString()}&ndash;

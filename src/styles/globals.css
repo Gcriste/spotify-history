@@ -2,31 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Single source of truth for the palette. tailwind.config.ts reads these as
+   `rgb(var(--x) / <alpha-value>)`, so a light theme would be a second block
+   rather than a rewrite. */
 :root {
-  --background: #ffffff; /* White background */
-  --foreground: #171717; /* Dark foreground */
+  color-scheme: dark;
+
+  --background: 9 9 11;
+  --surface: 24 24 27;
+  --surface-hover: 39 39 42;
+  /* primary at 10% composited over surface, so the sticky column can be opaque
+     and still match a selected row. */
+  --surface-selected: 25 40 33;
+
+  --foreground: 250 250 250;
+  --body: 212 212 216;
+  --muted: 161 161 170;
+  --faint: 113 113 122;
+
+  --border: 39 39 42;
+  --border-strong: 63 63 70;
+  --border-subtle: 31 31 35;
+
+  --primary: 29 185 84;
+  --accent: 30 215 96;
+  --danger: 248 113 113;
 }
 
-@layer utilities {
-  .bg-background {
-    background-color: var(--background); /* Use CSS variable */
+@layer base {
+  body {
+    @apply bg-background text-body font-sans;
   }
-  .text-text {
-    color: var(--foreground); /* Use CSS variable */
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-foreground font-bold;
   }
-}
 
-body {
-  @apply bg-background text-text font-sans; /* Use defined utility classes */
-}
+  a {
+    @apply text-primary hover:text-accent transition duration-200;
+  }
 
-h1,
-h2,
-h3,
-h4 {
-  @apply font-bold; /* Apply bold font */
-}
+  /* @tailwindcss/forms resets controls to a white fill and a gray-500 border.
+     Later in the same layer, so these win. */
+  input,
+  textarea,
+  select {
+    @apply bg-surface border-border-strong text-foreground;
+  }
 
-a {
-  @apply text-primary hover:text-accent transition duration-200; /* Apply styles to links */
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-faint;
+  }
+
+  [type='checkbox'],
+  [type='radio'] {
+    @apply bg-surface border-border-strong;
+  }
 }

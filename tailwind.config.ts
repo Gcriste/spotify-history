@@ -1,6 +1,10 @@
 import type { Config } from 'tailwindcss'
 import defaultTheme from 'tailwindcss/defaultTheme'
 
+// Channel triplets, not hex: `<alpha-value>` is what keeps opacity modifiers
+// like `bg-primary/10` working. The values live in globals.css.
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`
+
 const config: Config = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
@@ -9,12 +13,20 @@ const config: Config = {
         primary: ['Inter', ...defaultTheme.fontFamily.sans]
       },
       colors: {
-        primary: '#8B5CF6',
-        secondary: '#27272A',
-        accent: '#A78BFA',
-        background: '#09090B',
-        text: '#FAFAFA',
-        danger: '#F87171'
+        background: token('background'),
+        surface: token('surface'),
+        'surface-hover': token('surface-hover'),
+        'surface-selected': token('surface-selected'),
+        foreground: token('foreground'),
+        body: token('body'),
+        muted: token('muted'),
+        faint: token('faint'),
+        border: token('border'),
+        'border-strong': token('border-strong'),
+        'border-subtle': token('border-subtle'),
+        primary: token('primary'),
+        accent: token('accent'),
+        danger: token('danger')
       },
       keyframes: {
         flicker: {

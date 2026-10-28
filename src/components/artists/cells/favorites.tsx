@@ -34,7 +34,7 @@ export const FavoriteCell = (info: Cell) => {
         className={`rounded p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
           favorited
             ? 'text-primary hover:text-accent'
-            : 'text-gray-400 hover:text-primary'
+            : 'text-faint hover:text-primary'
         }`}
       >
         {favorited ? <FaStar aria-hidden /> : <FaRegStar aria-hidden />}

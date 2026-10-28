@@ -9,7 +9,7 @@ import { formatValue } from '../format'
 export const countCell = (info: Cell) => {
   const value = info.getValue() as number
   return value === 0 ? (
-    <span className="text-gray-400">0</span>
+    <span className="text-faint">0</span>
   ) : (
     value.toLocaleString()
   )

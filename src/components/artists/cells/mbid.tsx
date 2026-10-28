@@ -11,7 +11,7 @@ export const MbidCell = (info: Cell) => {
       target="_blank"
       rel="noreferrer"
       onClick={stopPropagation}
-      className="text-xs text-gray-500 underline-offset-2 hover:text-primary hover:underline"
+      className="text-xs text-muted underline-offset-2 hover:text-primary hover:underline"
     >
       {mbid.slice(0, 8)}
     </a>

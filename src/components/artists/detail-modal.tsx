@@ -22,8 +22,8 @@ export const ArtistDetailModal = ({
           entry => !hiddenColumnIds.has(entry.id)
         ).map(entry => (
           <div key={entry.id} className="contents">
-            <dt className="text-gray-500">{entry.label}</dt>
-            <dd className="truncate text-gray-800">
+            <dt className="text-muted">{entry.label}</dt>
+            <dd className="truncate text-foreground">
               {formatValue(artist[entry.id as keyof ArtistRow])}
             </dd>
           </div>

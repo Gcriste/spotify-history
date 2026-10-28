@@ -8,7 +8,7 @@ type FormFieldProps = InputHTMLAttributes<HTMLInputElement> & {
 }
 
 const inputClass =
-  'w-full p-2 border border-gray-300 rounded focus:outline-none focus:border-blue-500'
+  'w-full p-2 border border-border-strong rounded focus:outline-none focus:border-primary'
 
 const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
   ({ label, error, id, className = '', ...rest }, ref) => {

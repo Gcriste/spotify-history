@@ -5,12 +5,12 @@ import { DEFAULT_LIMIT, DEFAULT_SORT } from '@/lib/artist-query'
 import type { ArtistQuery, ArtistSortField } from '@/lib/artist-query'
 import { SIGNED_IN_ONLY_COLUMN_IDS } from '@/lib/artist-columns'
 
-const PAGE_SIZE = DEFAULT_LIMIT
 const DEFAULT_SORTING: SortingState = [{ id: DEFAULT_SORT, desc: true }]
 
 type State = {
   sorting: SortingState
   pageIndex: number
+  pageSize: number
   /** What is in the box; `search` is what has been sent. */
   searchInput: string
   search: string
@@ -22,11 +22,13 @@ type Action =
   | { type: 'commitSearch'; value: string }
   | { type: 'sort'; updater: Updater<SortingState> }
   | { type: 'page'; index: number }
+  | { type: 'pageSize'; pageSize: number }
   | { type: 'resetSort'; notice: string }
 
 const INITIAL: State = {
   sorting: DEFAULT_SORTING,
   pageIndex: 0,
+  pageSize: DEFAULT_LIMIT,
   searchInput: '',
   search: '',
   sortNotice: ''
@@ -57,6 +59,8 @@ const reducer = (state: State, action: Action): State => {
       }
     case 'page':
       return { ...state, pageIndex: action.index }
+    case 'pageSize':
+      return { ...state, pageSize: action.pageSize }
     case 'resetSort':
       return {
         ...state,
@@ -69,7 +73,8 @@ const reducer = (state: State, action: Action): State => {
 
 export const useArtistQueryState = (isSignedIn: boolean) => {
   const [state, dispatch] = useReducer(reducer, INITIAL)
-  const { sorting, pageIndex, searchInput, search, sortNotice } = state
+  const { sorting, pageIndex, pageSize, searchInput, search, sortNotice } =
+    state
 
   // lodash is already a dependency. Debouncing keeps a fast typist from firing
   // one query per keystroke.
@@ -102,6 +107,10 @@ export const useArtistQueryState = (isSignedIn: boolean) => {
     []
   )
 
+  const handlePageSizeChange = useCallback(
+    (pageSize: number) => dispatch({ type: 'pageSize', pageSize }),
+    []
+  )
   const resetSort = useCallback(
     (notice: string) => dispatch({ type: 'resetSort', notice }),
     []
@@ -122,19 +131,20 @@ export const useArtistQueryState = (isSignedIn: boolean) => {
 
   const query = useMemo<ArtistQuery>(
     () => ({
-      limit: PAGE_SIZE,
-      offset: pageIndex * PAGE_SIZE,
+      limit: pageSize,
+      offset: pageIndex * pageSize,
       sort: (activeSort?.id as ArtistSortField) ?? DEFAULT_SORT,
       direction: activeSort?.desc ? 'desc' : 'asc',
       search
     }),
-    [activeSort?.desc, activeSort?.id, pageIndex, search]
+    [activeSort?.desc, activeSort?.id, pageIndex, pageSize, search]
   )
 
   return {
     query,
     sorting,
     pageIndex,
+    pageSize,
     searchInput,
     search,
     sortNotice,
@@ -143,6 +153,7 @@ export const useArtistQueryState = (isSignedIn: boolean) => {
     handleSearchChange,
     handleSortingChange,
     handlePageChange,
+    handlePageSizeChange,
     resetSort
   }
 }

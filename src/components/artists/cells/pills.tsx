@@ -14,12 +14,12 @@ export const Pills = ({
       {values.map(value => (
         <span
           key={value}
-          className="whitespace-nowrap rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700"
+          className="whitespace-nowrap rounded-full bg-surface-hover px-2 py-0.5 text-xs text-body"
         >
           {value}
         </span>
       ))}
-      {extra > 0 && <span className="text-xs text-gray-400">+{extra}</span>}
+      {extra > 0 && <span className="text-xs text-faint">+{extra}</span>}
     </span>
   )
 }

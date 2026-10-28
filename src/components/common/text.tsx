@@ -14,10 +14,10 @@ const Text: React.FC<TextProps> = ({
   const baseStyles = `${className}`
 
   const variantStyles = {
-    heading: 'font-semibold text-gray-800',
-    subheading: 'font-semibold text-gray-700',
-    body: 'text-gray-600',
-    caption: 'text-gray-500 text-sm',
+    heading: 'font-semibold text-foreground',
+    subheading: 'font-semibold text-body',
+    body: 'text-body',
+    caption: 'text-muted text-sm',
     error: 'text-danger'
   }
 

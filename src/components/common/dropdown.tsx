@@ -11,20 +11,22 @@ import { FaCheck, FaChevronDown } from 'react-icons/fa'
 import type { MouseEventHandler, ReactNode } from 'react'
 
 const BUTTON_CLASS =
-  'group flex w-full items-center justify-between gap-2 rounded border border-gray-300 bg-white text-left text-gray-800 transition duration-200 focus:outline-none data-[open]:border-primary data-[focus]:border-primary data-[focus]:ring-1 data-[focus]:ring-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50'
+  'group flex w-full items-center justify-between gap-2 rounded border border-border-strong bg-surface text-left text-foreground transition duration-200 focus:outline-none data-[open]:border-primary data-[focus]:border-primary data-[focus]:ring-1 data-[focus]:ring-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50'
 const TRIGGER_TEXT_CLASS = 'min-w-0 flex-1 truncate'
-const PLACEHOLDER_CLASS = 'min-w-0 flex-1 truncate text-gray-400'
+const PLACEHOLDER_CLASS = 'min-w-0 flex-1 truncate text-faint'
 const CHEVRON_CLASS =
-  'h-3 w-3 shrink-0 text-gray-500 transition duration-200 group-data-[open]:rotate-180'
+  'h-3 w-3 shrink-0 text-muted transition duration-200 group-data-[open]:rotate-180'
 // `anchor` portals the panel to the body, so `w-full` would measure the body;
 // Headless UI publishes the trigger width as `--button-width`.
 const OPTIONS_CLASS =
-  'z-50 max-h-60 w-[var(--button-width)] overflow-y-auto rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5 focus:outline-none [--anchor-gap:0.25rem]'
+  'z-50 max-h-60 w-[var(--button-width)] overflow-y-auto rounded-md bg-surface py-1 shadow-lg ring-1 ring-white/10 focus:outline-none [--anchor-gap:0.25rem]'
+// A full-bleed green row is punishing on dark; the check icon marks selection.
 const OPTION_CLASS =
-  'group flex w-full cursor-pointer items-center justify-between gap-2 text-left text-primary transition duration-200 data-[focus]:bg-accent data-[focus]:text-secondary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50'
+  'group flex w-full cursor-pointer items-center justify-between gap-2 text-left text-body transition duration-200 data-[focus]:bg-surface-hover data-[focus]:text-foreground data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50'
 const OPTION_TEXT_CLASS = 'min-w-0 flex-1 truncate'
-const CHECK_CLASS = 'invisible h-3 w-3 shrink-0 group-data-[selected]:visible'
-const EMPTY_CLASS = 'px-4 py-2 text-sm text-gray-400'
+const CHECK_CLASS =
+  'invisible h-3 w-3 shrink-0 text-primary group-data-[selected]:visible'
+const EMPTY_CLASS = 'px-4 py-2 text-sm text-faint'
 
 const NO_OPTIONS = <div className={EMPTY_CLASS}>No options</div>
 

@@ -3,7 +3,7 @@ import type { CellContext } from '@tanstack/react-table'
 
 export type Cell = CellContext<ArtistRow, unknown>
 
-export const EMPTY = <span className="text-gray-300">—</span>
+export const EMPTY = <span className="text-faint">—</span>
 
 export const stopPropagation = (event: React.MouseEvent) =>
   event.stopPropagation()

@@ -11,9 +11,9 @@ import { signOut } from '@/services/auth'
 
 // Module scope: plain strings, so no new prop identity on each render.
 const MENU_PANEL_CLASS =
-  'absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black/5 focus:outline-none'
+  'absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-md bg-surface py-1 shadow-lg ring-1 ring-white/10 focus:outline-none'
 const MENU_ITEM_CLASS =
-  'block w-full px-4 py-2 text-left text-base text-primary transition duration-200 data-[focus]:bg-accent data-[focus]:text-secondary'
+  'block w-full px-4 py-2 text-left text-base text-body transition duration-200 data-[focus]:bg-surface-hover data-[focus]:text-foreground'
 const MOBILE_ITEM_CLASS =
   'block w-full px-3 py-2 text-left rounded-md text-lg font-medium hover:text-accent text-primary transition duration-200'
 
@@ -43,8 +43,10 @@ const Navbar = () => {
   // { name: 'History', route: '/history', hidden: !isSignedIn }
   const primaryNavItems: NavItem[] = [{ name: 'Home', route: '/' }]
 
+  // The bar carries its own surface and rule: a shadow alone is invisible
+  // against the near-black page.
   return (
-    <nav className="shadow-lg">
+    <nav className="bg-surface border-b border-border shadow-lg">
       <Box className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
         <Link
           href="/"
@@ -64,7 +66,7 @@ const Navbar = () => {
                 className={`px-3 py-2 rounded-md text-lg font-medium ${
                   pathname === filteredItem.route ||
                   pathname === filteredItem.secondaryRoute
-                    ? 'bg-secondary text-white hover:text-white'
+                    ? 'bg-surface-hover text-foreground hover:text-foreground'
                     : 'hover:text-accent text-primary'
                 } transition duration-200`}
               >
@@ -103,7 +105,7 @@ const Navbar = () => {
               href="/login"
               className={`px-3 py-2 rounded-md text-lg font-medium transition duration-200 ${
                 pathname === '/login'
-                  ? 'bg-secondary text-white hover:text-white'
+                  ? 'bg-surface-hover text-foreground hover:text-foreground'
                   : 'hover:text-accent text-primary'
               } 
               `}
@@ -137,7 +139,7 @@ const Navbar = () => {
                     className={`block px-3 py-2 rounded-md text-lg font-medium ${
                       pathname === item.route ||
                       pathname === item.secondaryRoute
-                        ? 'bg-secondary text-white hover:text-white'
+                        ? 'bg-surface-hover text-foreground hover:text-foreground'
                         : 'hover:text-accent text-primary'
                     } transition duration-200`}
                     onClick={toggleMenu}

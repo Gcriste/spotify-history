@@ -77,7 +77,7 @@ export const NoteCell = (info: Cell) => {
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           aria-label={`Note for ${name}`}
-          className="w-64 rounded border-gray-400 text-sm focus:border-primary focus:ring-primary"
+          className="w-64 rounded border-border-strong text-sm focus:border-primary focus:ring-primary"
         />
       </div>
     )
@@ -95,10 +95,10 @@ export const NoteCell = (info: Cell) => {
         className={`block w-64 truncate rounded px-1 text-left text-sm ${
           save.isError
             ? 'text-danger ring-1 ring-danger'
-            : 'text-gray-600 hover:bg-gray-100'
+            : 'text-body hover:bg-surface-hover'
         }`}
       >
-        {notes || <span className="text-gray-400">Add a note</span>}
+        {notes || <span className="text-faint">Add a note</span>}
       </button>
     </div>
   )

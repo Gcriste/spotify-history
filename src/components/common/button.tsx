@@ -21,13 +21,14 @@ const Button = ({
   const baseStyles = 'rounded focus:outline-none transition duration-200'
   const disabledStyles = disabled ? 'opacity-50 cursor-not-allowed' : ''
 
+  // Dark text on the bright fills: white on `primary` is only 2.6:1.
   const variantStyles = {
-    primary: 'bg-primary text-white hover:bg-blue-500',
-    secondary: 'bg-secondary text-white hover:bg-blue-800',
+    primary: 'bg-primary text-background hover:bg-accent',
+    secondary: 'bg-surface-hover text-foreground hover:bg-border-strong',
     outline: disabled
       ? 'border border-primary text-primary'
-      : 'border border-primary text-primary hover:bg-primary hover:text-white',
-    danger: 'bg-danger text-white hover:bg-red-500',
+      : 'border border-primary text-primary hover:bg-primary hover:text-background',
+    danger: 'bg-danger text-background hover:brightness-110',
     ghost: 'border-none '
   }
 

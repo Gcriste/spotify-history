@@ -5,7 +5,7 @@ import { LOCKED_COLUMN_ID, NUMERIC_COLUMN_IDS } from '@/lib/artist-columns'
 import type { ArtistRow } from '@/lib/artists'
 
 export const ArtistTableHeader = ({ table }: { table: Table<ArtistRow> }) => (
-  <thead className="bg-gray-50">
+  <thead className="bg-surface-hover">
     {table.getHeaderGroups().map(headerGroup => (
       <tr key={headerGroup.id}>
         {headerGroup.headers.map(header => {
@@ -20,11 +20,11 @@ export const ArtistTableHeader = ({ table }: { table: Table<ArtistRow> }) => (
             <th
               key={header.id}
               scope="col"
-              className={`whitespace-nowrap border-b border-gray-200 bg-gray-50 px-3 py-2 ${
+              className={`whitespace-nowrap border-b border-border bg-surface-hover px-3 py-2 ${
                 numeric ? 'text-right' : 'text-left'
               } ${
                 header.column.id === LOCKED_COLUMN_ID
-                  ? 'sticky left-0 z-20 border-r border-gray-200'
+                  ? 'sticky left-0 z-20 border-r border-border'
                   : ''
               }`}
             >
@@ -33,7 +33,7 @@ export const ArtistTableHeader = ({ table }: { table: Table<ArtistRow> }) => (
                   type="button"
                   onClick={header.column.getToggleSortingHandler()}
                   aria-label={`Sort by ${header.column.id}`}
-                  className={`inline-flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-primary ${
+                  className={`inline-flex items-center gap-1 text-sm font-semibold text-foreground hover:text-primary ${
                     numeric ? 'flex-row-reverse' : ''
                   }`}
                 >
@@ -43,7 +43,7 @@ export const ArtistTableHeader = ({ table }: { table: Table<ArtistRow> }) => (
                   {!sorted && <FaSort aria-hidden className="opacity-40" />}
                 </button>
               ) : (
-                <span className="text-sm font-semibold text-gray-700">
+                <span className="text-sm font-semibold text-foreground">
                   {label}
                 </span>
               )}

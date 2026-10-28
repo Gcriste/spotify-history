@@ -2,11 +2,14 @@ import { useCallback, useMemo } from 'react'
 import Box from './box'
 import Button from './button'
 import Text from './text'
+import Dropdown from './dropdown'
 
 type PaginationProps = {
   currentPage: number
   totalPages: number
   onPageChange: (page: number) => void
+  pageSize?: number
+  onPageSizeChange?: (pageSize: number) => void
 }
 
 /** A page number to render, or a `...` standing in for a run of them. */
@@ -52,7 +55,9 @@ const buildPages = (currentPage: number, totalPages: number): PageItem[] => {
 const Pagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
-  onPageChange
+  onPageChange,
+  pageSize,
+  onPageSizeChange
 }) => {
   const pages = useMemo(
     () => buildPages(currentPage, totalPages),
@@ -69,40 +74,52 @@ const Pagination: React.FC<PaginationProps> = ({
   )
 
   return (
-    <Box className="flex items-center justify-center space-x-2">
-      <Button
-        onClick={handlePageClick(currentPage - 1)}
-        disabled={currentPage <= 1}
-        variant="outline"
-        aria-label="Previous page"
-      >
-        &lt;
-      </Button>
-      {pages.map(page =>
-        typeof page === 'number' ? (
-          <Button
-            key={page}
-            onClick={handlePageClick(page)}
-            variant={page === currentPage ? 'primary' : 'outline'}
-            aria-label={`Page ${page}`}
-            aria-current={page === currentPage ? 'page' : undefined}
-          >
-            {page}
-          </Button>
-        ) : (
-          <Text key={page} variant="caption" size="small">
-            &hellip;
-          </Text>
-        )
+    <Box className="flex items-center grow w-full">
+      <Box className="flex items-center justify-center space-x-2 grow">
+        <Button
+          onClick={handlePageClick(currentPage - 1)}
+          disabled={currentPage <= 1}
+          variant="outline"
+          aria-label="Previous page"
+        >
+          &lt;
+        </Button>
+        {pages.map(page =>
+          typeof page === 'number' ? (
+            <Button
+              key={page}
+              onClick={handlePageClick(page)}
+              variant={page === currentPage ? 'primary' : 'outline'}
+              aria-label={`Page ${page}`}
+              aria-current={page === currentPage ? 'page' : undefined}
+            >
+              {page}
+            </Button>
+          ) : (
+            <Text key={page} variant="caption" size="small">
+              &hellip;
+            </Text>
+          )
+        )}
+        <Button
+          onClick={handlePageClick(currentPage + 1)}
+          disabled={currentPage >= totalPages}
+          variant="outline"
+          aria-label="Next page"
+        >
+          &gt;
+        </Button>
+      </Box>
+      {pageSize && onPageSizeChange && (
+        <Box className="self-end w-24">
+          <Dropdown
+            options={[10, 25, 50, 100]}
+            optionToConfig={o => ({ id: o.toString() })}
+            value={pageSize}
+            onChange={onPageSizeChange}
+          />
+        </Box>
       )}
-      <Button
-        onClick={handlePageClick(currentPage + 1)}
-        disabled={currentPage >= totalPages}
-        variant="outline"
-        aria-label="Next page"
-      >
-        &gt;
-      </Button>
     </Box>
   )
 }
