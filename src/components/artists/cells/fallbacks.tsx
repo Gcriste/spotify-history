@@ -1,12 +1,5 @@
 import type { Cell } from './shared'
-
-/**
- * Most columns are sparse -- artwork and top album reach 3% of rows, the global
- * metrics 10%. An em-dash says "not measured"; a zero would claim nobody
- * listened.
- */
-const formatNumber = (value: number | null) =>
-  value === null ? '—' : value.toLocaleString()
+import { formatValue } from '../format'
 
 /**
  * A measured zero, not a missing figure: every artist was checked against all
@@ -32,9 +25,4 @@ export const ZERO_IS_REAL = new Set([
   'trackAppearances'
 ])
 
-export const defaultCell = (info: Cell) => {
-  const value = info.getValue()
-  if (value === null || value === undefined) return '—'
-  if (typeof value === 'number') return formatNumber(value)
-  return String(value)
-}
+export const defaultCell = (info: Cell) => formatValue(info.getValue())
