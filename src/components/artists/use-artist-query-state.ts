@@ -7,7 +7,8 @@ import { SIGNED_IN_ONLY_COLUMN_IDS } from '@/lib/artist-columns'
 
 const DEFAULT_SORTING: SortingState = [{ id: DEFAULT_SORT, desc: true }]
 
-export type Mode = 'table' | 'chart'
+export const MODES: Mode[] = ['Table', 'Chart']
+export type Mode = 'Table' | 'Chart'
 
 type State = {
   sorting: SortingState
@@ -35,7 +36,7 @@ const INITIAL: State = {
   searchInput: '',
   search: '',
   sortNotice: '',
-  mode: 'table'
+  mode: 'Table'
 }
 
 const reducer = (state: State, action: Action): State => {

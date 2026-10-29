@@ -22,23 +22,17 @@ import { ArtistsTableContext } from './context'
 import { ArtistDetailModal } from './detail-modal'
 import { useArtistColumnPrefs } from './use-artist-column-prefs'
 import { useArtistPage } from './use-artist-page'
-import { useArtistQueryState } from './use-artist-query-state'
+import { MODES, useArtistQueryState } from './use-artist-query-state'
 import type { Mode } from './use-artist-query-state'
 import { useChartMeasure } from './chart/use-chart-measure'
 import type { ChartMeasure } from './chart/use-chart-measure'
 
-// Module scope: `react-perf` flags a fresh array prop, and both controls
-// memoise their configs on `[options, optionToConfig]`.
-const MODES: Mode[] = ['table', 'chart']
-const MODE_LABELS: Record<Mode, string> = { table: 'Table', chart: 'Chart' }
-
 const modeToConfig = (mode: Mode) => ({
   id: mode,
-  text: MODE_LABELS[mode],
   jsx: (
     <span className="inline-flex items-center gap-2">
-      {mode === 'table' ? <FaTable aria-hidden /> : <FaChartBar aria-hidden />}
-      {MODE_LABELS[mode]}
+      {mode === 'Table' ? <FaTable aria-hidden /> : <FaChartBar aria-hidden />}
+      {mode}
     </span>
   )
 })
@@ -49,12 +43,6 @@ const measureToConfig = (measure: ChartMeasure) => ({
 })
 
 const ArtistsView = () => {
-  /**
-   * The whole record, not an id. TanStack's `rowSelection` resolves ids only
-   * against the rows currently in `data`, and with `manualPagination` that is
-   * one 50-row page -- so paging away from a selected artist would empty the
-   * selection. Holding the row itself means it outlives its page for free.
-   */
   const [selectedArtist, setSelectedArtist] = useState<ArtistRow | null>(null)
 
   const queryClient = useQueryClient()
@@ -150,7 +138,7 @@ const ArtistsView = () => {
             className="w-full max-w-sm rounded border-border-strong text-sm focus:border-primary focus:ring-primary"
           />
           <div className="flex items-center gap-2">
-            {mode === 'chart' && measures.length > 0 && (
+            {mode === 'Chart' && measures.length > 0 && (
               <Dropdown
                 options={measures}
                 value={measure}
@@ -184,7 +172,7 @@ const ArtistsView = () => {
           </Text>
         )}
 
-        {mode === 'table' ? (
+        {mode === 'Table' ? (
           <ArtistsTable
             rows={page.rows}
             sorting={sorting}
