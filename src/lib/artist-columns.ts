@@ -4,7 +4,7 @@
  * column is declared once here plus one SQL expression in `./artists`.
  */
 
-import type { ColumnCatalogEntry, ColumnPref } from './table-preferences-query'
+import type { ColumnCatalogEntry } from './table-preferences-query'
 
 export const COLUMN_GROUPS = [
   'Yours',
@@ -19,7 +19,7 @@ export const COLUMN_GROUPS = [
 type ColumnGroup = (typeof COLUMN_GROUPS)[number]
 
 /**
- * Catalog order is the default column order. `defaultVisible` is the five
+ * Catalog order is the default column order. `defaultVisible` is the seven
  * columns the grid shipped with -- most of the rest are sparse (percentages
  * noted below), so they start hidden and wait in the modal.
  *
@@ -292,55 +292,38 @@ export const LOCKED_COLUMN_ID: ArtistColumnId =
 /** Old id -> current id. Kept indefinitely; see `mergeColumnConfig`. */
 const COLUMN_RENAMES: Readonly<Record<string, string>> = {}
 
-const defaultColumnPrefs = (): ColumnPref[] =>
-  ARTIST_COLUMN_CATALOG.map(entry => ({
-    id: entry.id,
-    visible: entry.defaultVisible
-  }))
+/** Every column in catalog order, for the surfaces that need all of them. */
+export const ARTIST_COLUMN_IDS: readonly string[] = ARTIST_COLUMN_CATALOG.map(
+  entry => entry.id
+)
 
 /** Evaluated once so the fallback identity stays stable across renders. */
-export const DEFAULT_ARTIST_COLUMN_PREFS: ColumnPref[] = defaultColumnPrefs()
+export const DEFAULT_ARTIST_COLUMN_IDS: string[] = ARTIST_COLUMN_CATALOG.filter(
+  entry => entry.defaultVisible
+).map(entry => entry.id)
 
 export const mergeColumnConfig = (
-  saved: readonly ColumnPref[] | null
-): ColumnPref[] => {
-  if (!saved || saved.length === 0) return defaultColumnPrefs()
+  saved: readonly string[] | null
+): string[] => {
+  if (!saved || saved.length === 0) return DEFAULT_ARTIST_COLUMN_IDS
 
-  const byId = new Map<string, ColumnCatalogEntry>(
-    ARTIST_COLUMN_CATALOG.map(entry => [entry.id as string, entry])
-  )
+  const known = new Set(ARTIST_COLUMN_IDS)
   const placed = new Set<string>()
-  const merged: ColumnPref[] = []
+  const chosen: string[] = []
 
-  for (const pref of saved) {
-    const id = COLUMN_RENAMES[pref.id] ?? pref.id
-    const entry = byId.get(id)
-    if (!entry || placed.has(id)) continue
+  for (const savedId of saved) {
+    const id = COLUMN_RENAMES[savedId] ?? savedId
+    if (!known.has(id) || placed.has(id)) continue
 
     placed.add(id)
-    merged.push({ id, visible: entry.locked ? true : pref.visible })
+    chosen.push(id)
   }
 
   // Nothing in common with the catalog -- no intent left to preserve.
-  if (merged.length === 0) return defaultColumnPrefs()
+  if (chosen.length === 0) return DEFAULT_ARTIST_COLUMN_IDS
 
-  let anchorId: string | null = null
+  // Without it the grid renders colSpan 0 and shows nothing.
+  if (!placed.has(LOCKED_COLUMN_ID)) chosen.unshift(LOCKED_COLUMN_ID)
 
-  for (const entry of ARTIST_COLUMN_CATALOG) {
-    if (placed.has(entry.id)) {
-      anchorId = entry.id
-      continue
-    }
-
-    const at =
-      anchorId === null ? 0 : merged.findIndex(pref => pref.id === anchorId) + 1
-
-    merged.splice(at, 0, { id: entry.id, visible: entry.defaultVisible })
-    placed.add(entry.id)
-    anchorId = entry.id
-  }
-
-  if (!merged.some(pref => pref.visible)) return defaultColumnPrefs()
-
-  return merged
+  return chosen
 }

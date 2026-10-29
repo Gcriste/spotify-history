@@ -25,13 +25,13 @@ import type { DragEndEvent } from '@dnd-kit/core'
 import { Button, Modal, Text } from '@/components/common'
 import {
   ARTIST_COLUMN_GROUPS as GROUPS,
+  ARTIST_COLUMN_IDS,
   ARTIST_COLUMN_LABELS as LABELS,
   COLUMN_GROUPS,
-  DEFAULT_ARTIST_COLUMN_PREFS,
+  DEFAULT_ARTIST_COLUMN_IDS,
   LOCKED_COLUMN_ID
 } from '@/lib/artist-columns'
-import { reorderVisible } from '@/lib/table-preferences-query'
-import type { ColumnPref } from '@/lib/table-preferences-query'
+import { reorderColumns } from '@/lib/table-preferences-query'
 
 // Module scope: `useSensor` memoises on its options object, so a fresh literal
 // would rebuild the sensor every render.
@@ -156,14 +156,14 @@ const CatalogRow = ({
 }
 
 type ColumnConfigModalProps = {
-  columns: ColumnPref[]
+  columns: string[]
   canSave: boolean
   saving: boolean
   error?: string
   /** Columns the current visitor cannot use -- omitted from both panes. */
   hiddenColumnIds: ReadonlySet<string>
-  onApply: (columns: ColumnPref[]) => void
-  onSave: (columns: ColumnPref[]) => Promise<unknown>
+  onApply: (columns: string[]) => void
+  onSave: (columns: string[]) => Promise<unknown>
   onClose: () => void
 }
 
@@ -179,7 +179,7 @@ const ColumnConfigModal = ({
 }: ColumnConfigModalProps) => {
   // Seeded once because the modal is conditionally mounted, so opening it is
   // always a fresh mount.
-  const [draft, setDraft] = useState<ColumnPref[]>(columns)
+  const [draft, setDraft] = useState<string[]>(columns)
 
   // dnd-kit mounts its aria-live node on document.body, which headlessui marks
   // inert -- so the handle's aria-describedby would point at a hidden node and
@@ -192,49 +192,43 @@ const ColumnConfigModal = ({
     useSensor(KeyboardSensor, KEYBOARD_OPTIONS)
   )
 
-  const visible = useMemo(
-    () => draft.filter(pref => pref.visible && !hiddenColumnIds.has(pref.id)),
+  const chosen = useMemo(() => new Set(draft), [draft])
+
+  const visibleIds = useMemo(
+    () => draft.filter(id => !hiddenColumnIds.has(id)),
     [draft, hiddenColumnIds]
   )
-  const visibleIds = useMemo(() => visible.map(pref => pref.id), [visible])
 
+  // Checking a column appends it rather than restoring a remembered slot: the
+  // layout stores the chosen ids only, so an unchecked column leaves no slot.
   const handleToggle = useCallback((id: string) => {
     setDraft(prev =>
-      prev.map(pref =>
-        pref.id === id ? { id: pref.id, visible: !pref.visible } : pref
-      )
+      prev.includes(id) ? prev.filter(other => other !== id) : [...prev, id]
     )
   }, [])
 
   const handleHide = useCallback((id: string) => {
-    setDraft(prev =>
-      prev.map(pref =>
-        pref.id === id ? { id: pref.id, visible: false } : pref
-      )
-    )
+    setDraft(prev => prev.filter(other => other !== id))
   }, [])
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     const { active, over } = event
     if (!over || active.id === over.id) return
-    setDraft(prev => reorderVisible(prev, String(active.id), String(over.id)))
+    setDraft(prev => reorderColumns(prev, String(active.id), String(over.id)))
   }, [])
 
-  const handleReset = useCallback(
-    () => setDraft(DEFAULT_ARTIST_COLUMN_PREFS),
-    []
-  )
+  const handleReset = useCallback(() => setDraft(DEFAULT_ARTIST_COLUMN_IDS), [])
 
+  // Both of these leave masked columns exactly as the owner last chose: neither
+  // should change the layout they get back on sign-in.
   const handleShowAll = useCallback(
     () =>
-      setDraft(prev =>
-        prev.map(pref => ({
-          id: pref.id,
-          // Masked columns keep whatever the owner last chose: "Show all"
-          // should not change the layout they get back on sign-in.
-          visible: hiddenColumnIds.has(pref.id) ? pref.visible : true
-        }))
-      ),
+      setDraft(prev => [
+        ...prev,
+        ...ARTIST_COLUMN_IDS.filter(
+          id => !prev.includes(id) && !hiddenColumnIds.has(id)
+        )
+      ]),
     [hiddenColumnIds]
   )
 
@@ -242,12 +236,9 @@ const ColumnConfigModal = ({
   const handleHideAll = useCallback(
     () =>
       setDraft(prev =>
-        prev.map(pref => ({
-          id: pref.id,
-          visible: pref.id === LOCKED_COLUMN_ID
-        }))
+        prev.filter(id => id === LOCKED_COLUMN_ID || hiddenColumnIds.has(id))
       ),
-    []
+    [hiddenColumnIds]
   )
 
   const handleSubmit = useCallback(async () => {
@@ -310,11 +301,11 @@ const ColumnConfigModal = ({
     () =>
       COLUMN_GROUPS.map(group => ({
         group,
-        prefs: draft.filter(
-          pref => GROUPS.get(pref.id) === group && !hiddenColumnIds.has(pref.id)
+        ids: ARTIST_COLUMN_IDS.filter(
+          id => GROUPS.get(id) === group && !hiddenColumnIds.has(id)
         )
-      })).filter(section => section.prefs.length > 0),
-    [draft, hiddenColumnIds]
+      })).filter(section => section.ids.length > 0),
+    [hiddenColumnIds]
   )
 
   return (
@@ -332,13 +323,13 @@ const ColumnConfigModal = ({
                 <h3 className="sticky top-0 z-10 bg-surface py-1 text-xs font-semibold uppercase tracking-wide text-muted">
                   {section.group}
                 </h3>
-                {section.prefs.map(pref => (
+                {section.ids.map(id => (
                   <CatalogRow
-                    key={pref.id}
-                    id={pref.id}
-                    label={LABELS.get(pref.id) ?? pref.id}
-                    checked={pref.visible}
-                    locked={pref.id === LOCKED_COLUMN_ID}
+                    key={id}
+                    id={id}
+                    label={LABELS.get(id) ?? id}
+                    checked={chosen.has(id)}
+                    locked={id === LOCKED_COLUMN_ID}
                     onToggle={handleToggle}
                   />
                 ))}
@@ -352,7 +343,7 @@ const ColumnConfigModal = ({
             auto-scroll. */}
         <div className="sticky top-0 self-start" ref={setLiveRegion}>
           <Text variant="subheading" size="small">
-            Order ({visible.length} shown)
+            Order ({visibleIds.length} shown)
           </Text>
           <DndContext
             sensors={sensors}
@@ -366,14 +357,14 @@ const ColumnConfigModal = ({
               strategy={verticalListSortingStrategy}
             >
               <ul className="mt-2 flex flex-col gap-1">
-                {visible.map((pref, index) => (
+                {visibleIds.map((id, index) => (
                   <SortableRow
-                    key={pref.id}
-                    id={pref.id}
-                    label={LABELS.get(pref.id) ?? pref.id}
+                    key={id}
+                    id={id}
+                    label={LABELS.get(id) ?? id}
                     position={index + 1}
-                    total={visible.length}
-                    locked={pref.id === LOCKED_COLUMN_ID}
+                    total={visibleIds.length}
+                    locked={id === LOCKED_COLUMN_ID}
                     onHide={handleHide}
                   />
                 ))}

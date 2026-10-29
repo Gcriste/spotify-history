@@ -1,7 +1,6 @@
 import 'server-only'
 import { getSql } from './db'
 import { CONFIG_VERSION, parseColumnPrefs } from './table-preferences-query'
-import type { ColumnPref } from './table-preferences-query'
 
 type DbRow = { config: unknown }
 
@@ -13,7 +12,7 @@ const TABLE_KEY = 'artists'
  */
 export const selectColumnConfig = async (
   userId: string
-): Promise<ColumnPref[] | null> => {
+): Promise<string[] | null> => {
   const sql = getSql()
 
   const rows = (await sql.query(
@@ -29,7 +28,7 @@ export const selectColumnConfig = async (
 
 export const upsertColumnConfig = async (
   userId: string,
-  columns: ColumnPref[]
+  columns: string[]
 ): Promise<void> => {
   const sql = getSql()
 

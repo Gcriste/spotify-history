@@ -1,10 +1,10 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ColumnPref } from '@/lib/table-preferences-query'
 
 export type ColumnConfigResponse = {
-  columns: ColumnPref[]
+  /** The chosen column ids, in display order. */
+  columns: string[]
   saved: boolean
   /** False when signed out: the modal offers "Apply" instead of "Save". */
   canSave: boolean
@@ -47,9 +47,7 @@ export const useSaveColumnConfig = (ownerKey: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (
-      columns: ColumnPref[]
-    ): Promise<ColumnConfigResponse> => {
+    mutationFn: async (columns: string[]): Promise<ColumnConfigResponse> => {
       const response = await fetch('/api/table-preferences', {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
@@ -76,7 +74,7 @@ export const useSaveColumnConfig = (ownerKey: string) => {
 export const useApplyColumnConfig = (ownerKey: string) => {
   const queryClient = useQueryClient()
 
-  return (columns: ColumnPref[]) => {
+  return (columns: string[]) => {
     queryClient.setQueryData<ColumnConfigResponse>(
       tablePreferenceKeys.byOwner(ownerKey),
       previous =>

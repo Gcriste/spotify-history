@@ -182,9 +182,9 @@ create index if not exists plays_source_idx    on plays (source);
 create table if not exists table_preferences (
   user_id    text        not null references "user" ("id") on delete cascade,
   table_key  text        not null,
-  -- {"version": 1, "columns": [{"id": "name", "visible": true}, ...]}
-  -- ARRAY ORDER IS THE COLUMN ORDER. One ordered list rather than separate
-  -- `order` and `hidden` arrays, which could disagree with each other.
+  -- {"version": 2, "columns": ["name", "favorited", "genres", ...]}
+  -- THE CHOSEN COLUMNS ONLY, AND ARRAY ORDER IS THEIR ORDER. An id that is
+  -- absent is not shown; there is no stored notion of a hidden column.
   config     jsonb       not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),

@@ -3,14 +3,11 @@
  * `server-only` because the route, the SQL module and the hook all need these
  * as values.
  *
- * Catalog-free on purpose: reconciling a stored layout against the artists
- * catalog lives in `./artist-columns`, beside the catalog it reads.
+ * A layout is the chosen column ids in display order, and nothing else -- an
+ * absent id is simply not shown. Catalog-free on purpose: reconciling a stored
+ * layout against the artists catalog lives in `./artist-columns`, beside the
+ * catalog it reads.
  */
-
-export type ColumnPref = {
-  id: string
-  visible: boolean
-}
 
 export type ColumnCatalogEntry = {
   id: string
@@ -22,15 +19,15 @@ export type ColumnCatalogEntry = {
   /** Pinned first, never hidden, never dragged. Exactly one entry carries it. */
   locked?: boolean
   /**
-   * Meaningless without an account. Stays in the catalog so `mergeColumnConfig`
-   * remains total, but the grid forces it hidden and the modal omits it while
-   * signed out.
+   * Meaningless without an account: the grid forces it hidden and the modal
+   * omits it while signed out. It stays in a signed-out visitor's draft
+   * untouched, so signing back in returns the layout they chose.
    */
   signedInOnly?: boolean
 }
 
 /** Bumped only if a stored field changes MEANING. Catalog churn is the merge's job. */
-export const CONFIG_VERSION = 1
+export const CONFIG_VERSION = 2
 
 const MAX_SAVED_COLUMNS = 200
 const MAX_COLUMN_ID_LENGTH = 64
@@ -43,58 +40,37 @@ const MAX_COLUMN_ID_LENGTH = 64
  * Validates shape, not membership -- checking ids against the catalog here
  * would reject every config written before a column was removed.
  */
-export const parseColumnPrefs = (value: unknown): ColumnPref[] | null => {
+export const parseColumnPrefs = (value: unknown): string[] | null => {
   if (!Array.isArray(value)) return null
   if (value.length === 0 || value.length > MAX_SAVED_COLUMNS) return null
 
-  const prefs: ColumnPref[] = []
-
-  for (const item of value) {
-    if (typeof item !== 'object' || item === null) return null
-
-    const { id, visible } = item as { id?: unknown; visible?: unknown }
+  for (const id of value) {
     if (typeof id !== 'string') return null
     if (id.length === 0 || id.length > MAX_COLUMN_ID_LENGTH) return null
-    if (typeof visible !== 'boolean') return null
-
-    prefs.push({ id, visible })
   }
 
-  return prefs
+  return [...(value as string[])]
 }
 
 /**
- * Moves `activeId` to where `overId` sits, within the visible subset, leaving
- * hidden columns parked in their absolute slots -- so re-showing one returns it
- * to where its owner put it instead of to the far right.
+ * Moves `activeId` to where `overId` sits.
+ *
+ * Signed out, `ids` still carries the `signedInOnly` columns, which the modal
+ * does not render -- but removing and reinserting leaves everything else in
+ * relative order, so the rendered result is right either way. Only the masked
+ * ids drift, and a signed-out visitor cannot save.
  */
-export const reorderVisible = (
-  prefs: readonly ColumnPref[],
+export const reorderColumns = (
+  ids: readonly string[],
   activeId: string,
   overId: string
-): ColumnPref[] => {
-  if (activeId === overId) return [...prefs]
+): string[] => {
+  const from = ids.indexOf(activeId)
+  const to = ids.indexOf(overId)
+  if (from === -1 || to === -1 || from === to) return [...ids]
 
-  const slots: number[] = []
-  const visible: ColumnPref[] = []
-
-  prefs.forEach((pref, index) => {
-    if (!pref.visible) return
-    slots.push(index)
-    visible.push(pref)
-  })
-
-  const from = visible.findIndex(pref => pref.id === activeId)
-  const to = visible.findIndex(pref => pref.id === overId)
-  if (from === -1 || to === -1) return [...prefs]
-
-  const [moved] = visible.splice(from, 1)
-  visible.splice(to, 0, moved)
-
-  const next = [...prefs]
-  slots.forEach((slot, index) => {
-    next[slot] = visible[index]
-  })
+  const next = [...ids]
+  next.splice(to, 0, next.splice(from, 1)[0])
 
   return next
 }

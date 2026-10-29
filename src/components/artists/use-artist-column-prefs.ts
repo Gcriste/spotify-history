@@ -5,11 +5,11 @@ import {
   useSaveColumnConfig
 } from '@/hooks/use-table-preferences'
 import {
-  DEFAULT_ARTIST_COLUMN_PREFS,
+  ARTIST_COLUMN_IDS,
+  DEFAULT_ARTIST_COLUMN_IDS,
   NO_HIDDEN_COLUMN_IDS,
   SIGNED_IN_ONLY_COLUMN_IDS
 } from '@/lib/artist-columns'
-import type { ColumnPref } from '@/lib/table-preferences-query'
 
 type Options = {
   ownerKey: string
@@ -36,51 +36,23 @@ export const useArtistColumnPrefs = ({
     ? NO_HIDDEN_COLUMN_IDS
     : SIGNED_IN_ONLY_COLUMN_IDS
 
-  // A failed preference lookup must not replace a working public page.
-  const columns = prefs.data?.columns ?? DEFAULT_ARTIST_COLUMN_PREFS
+  const columns = prefs.data?.columns ?? DEFAULT_ARTIST_COLUMN_IDS
 
-  const columnOrder = useMemo(() => columns.map(pref => pref.id), [columns])
-
-  /**
-   * The one answer to "which columns are on screen" for the surfaces outside the
-   * grid -- the header count and the chart's measure list. Equal by construction
-   * to `table.getVisibleLeafColumns()`: `mergeColumnConfig` is total over the
-   * catalog, so every column def has an explicit entry here.
-   */
   const visibleColumnIds = useMemo(
-    () =>
-      columns
-        .filter(pref => pref.visible && !hiddenColumnIds.has(pref.id))
-        .map(pref => pref.id),
+    () => columns.filter(id => !hiddenColumnIds.has(id)),
     [columns, hiddenColumnIds]
   )
+  const columnVisibility = useMemo(() => {
+    const shown = new Set(visibleColumnIds)
 
-  const columnVisibility = useMemo(
-    () =>
-      Object.fromEntries(
-        columns.map(pref => [
-          pref.id,
-          // Explicitly false, never omitted: TanStack reads a missing key as
-          // visible, so dropping these would show them rather than hide them.
-          pref.visible && !hiddenColumnIds.has(pref.id)
-        ])
-      ),
-    [columns, hiddenColumnIds]
-  )
+    return Object.fromEntries(ARTIST_COLUMN_IDS.map(id => [id, shown.has(id)]))
+  }, [visibleColumnIds])
 
-  /**
-   * Hiding the sorted column strands the grid: `enableSortingRemoval: false`
-   * means no control is left that can clear it, so it would be ordered by an
-   * invisible column with no way back.
-   */
   const handleApply = useCallback(
-    (next: ColumnPref[]) => {
+    (next: string[]) => {
       applyColumns(next)
 
-      if (
-        activeSortId &&
-        !next.some(pref => pref.visible && pref.id === activeSortId)
-      ) {
+      if (activeSortId && !next.includes(activeSortId)) {
         onSortedColumnHidden(
           'Sorting reset to Plays — the column it used was hidden.'
         )
@@ -90,7 +62,7 @@ export const useArtistColumnPrefs = ({
   )
 
   const handleSave = useCallback(
-    (next: ColumnPref[]) => saveColumns.mutateAsync(next),
+    (next: string[]) => saveColumns.mutateAsync(next),
     [saveColumns]
   )
 
@@ -102,7 +74,6 @@ export const useArtistColumnPrefs = ({
 
   return {
     columns,
-    columnOrder,
     columnVisibility,
     visibleColumnIds,
     hiddenColumnIds,

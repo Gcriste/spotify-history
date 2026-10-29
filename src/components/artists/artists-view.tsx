@@ -176,7 +176,7 @@ const ArtistsView = () => {
           <ArtistsTable
             rows={page.rows}
             sorting={sorting}
-            columnOrder={prefs.columnOrder}
+            columnOrder={prefs.visibleColumnIds}
             columnVisibility={prefs.columnVisibility}
             total={page.total}
             search={search}
