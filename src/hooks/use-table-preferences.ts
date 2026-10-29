@@ -1,6 +1,7 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useUser } from './use-user'
 
 export type ColumnConfigResponse = {
   /** The chosen column ids, in display order. */
@@ -21,8 +22,10 @@ const tablePreferenceKeys = {
  * This cache entry is the single source of truth for the applied layout.
  * "Apply" writes the cache; "Save" writes the cache and the database.
  */
-export const useColumnConfig = (ownerKey: string, enabled = true) =>
-  useQuery({
+export const useColumnConfig = () => {
+  const { ownerKey, isLoading } = useUser()
+
+  return useQuery({
     queryKey: tablePreferenceKeys.byOwner(ownerKey),
     queryFn: async (): Promise<ColumnConfigResponse> => {
       const response = await fetch('/api/table-preferences')
@@ -35,16 +38,18 @@ export const useColumnConfig = (ownerKey: string, enabled = true) =>
 
       return response.json()
     },
-    enabled,
+    enabled: !isLoading,
     staleTime: Infinity,
     // Default gcTime would drop an applied layout after five minutes with no
     // observers, snapping a signed-out visitor back to defaults on return.
     gcTime: Infinity,
     retry: false
   })
+}
 
-export const useSaveColumnConfig = (ownerKey: string) => {
+export const useSaveColumnConfig = () => {
   const queryClient = useQueryClient()
+  const { ownerKey } = useUser()
 
   return useMutation({
     mutationFn: async (columns: string[]): Promise<ColumnConfigResponse> => {
@@ -71,8 +76,9 @@ export const useSaveColumnConfig = (ownerKey: string) => {
   })
 }
 
-export const useApplyColumnConfig = (ownerKey: string) => {
+export const useApplyColumnConfig = () => {
   const queryClient = useQueryClient()
+  const { ownerKey } = useUser()
 
   return (columns: string[]) => {
     queryClient.setQueryData<ColumnConfigResponse>(

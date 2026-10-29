@@ -1,7 +1,6 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useState } from 'react'
 import { FaChartBar, FaColumns, FaTable } from 'react-icons/fa'
 import {
   Button,
@@ -11,21 +10,19 @@ import {
   Text,
   ToggleGroup
 } from '@/components/common'
-import { artistKeys } from '@/hooks/use-artists'
+import { useArtists } from '@/hooks/use-artists'
 import { useUser } from '@/hooks/use-user'
-import { ARTIST_COLUMN_LABELS } from '@/lib/artist-columns'
 import type { ArtistRow } from '@/lib/artists'
 import ArtistsChart from './chart/artists-chart'
 import ArtistsTable from './table/artists-table'
 import ColumnConfigModal from './column-config-modal'
-import { ArtistsTableContext } from './context'
 import { ArtistDetailModal } from './detail-modal'
 import { useArtistColumnPrefs } from './use-artist-column-prefs'
-import { useArtistPage } from './use-artist-page'
 import { MODES, useArtistQueryState } from './use-artist-query-state'
 import type { Mode } from './use-artist-query-state'
 import { useChartMeasure } from './chart/use-chart-measure'
 import type { ChartMeasure } from './chart/use-chart-measure'
+import Skeleton from '../common/skeleton'
 
 const modeToConfig = (mode: Mode) => ({
   id: mode,
@@ -45,20 +42,13 @@ const measureToConfig = (measure: ChartMeasure) => ({
 const ArtistsView = () => {
   const [selectedArtist, setSelectedArtist] = useState<ArtistRow | null>(null)
 
-  const queryClient = useQueryClient()
-  const { user, isSignedIn, isLoading: sessionLoading } = useUser()
-  const ownerKey = user?.id ?? ''
+  const { isLoading: sessionLoading } = useUser()
 
   const {
     query,
     sorting,
-    pageIndex,
-    pageSize,
     searchInput,
-    search,
     sortNotice,
-    activeSortId,
-    sortedByFavorite,
     mode,
     handleSearchChange,
     handleSortingChange,
@@ -66,67 +56,38 @@ const ArtistsView = () => {
     handlePageSizeChange,
     handleModeChange,
     resetSort
-  } = useArtistQueryState(isSignedIn)
+  } = useArtistQueryState()
 
   const prefs = useArtistColumnPrefs({
-    ownerKey,
-    isSignedIn,
-    enabled: !sessionLoading,
-    activeSortId,
+    sortId: query.sort,
     onSortedColumnHidden: resetSort
   })
 
-  const page = useArtistPage(ownerKey, query, !sessionLoading)
+  const { data: page, isLoading, isPlaceholderData, error } = useArtists(query)
 
   const { measures, measure, handleMeasureChange } = useChartMeasure({
     visibleColumnIds: prefs.visibleColumnIds,
-    activeSortId,
+    sortId: query.sort,
     onSortingChange: handleSortingChange
   })
 
-  /**
-   * `manualSorting` means an optimistic patch does not reorder, so with
-   * `sort=favorited` the page would silently disagree with its own ordering
-   * and the offsets would shift. Refetch only on the sort where that matters.
-   */
-  const handleFavoriteSettled = useCallback(() => {
-    if (!sortedByFavorite) return
-    queryClient.invalidateQueries({ queryKey: artistKeys.owner(ownerKey) })
-  }, [ownerKey, queryClient, sortedByFavorite])
-
-  const tableContext = useMemo(
-    () => ({ ownerKey, onFavoriteSettled: handleFavoriteSettled }),
-    [handleFavoriteSettled, ownerKey]
-  )
-
   const handleCloseDetail = useCallback(() => setSelectedArtist(null), [])
 
-  // The grid row toggles its own selection; a bar reports the artist it is, so
-  // the toggle lives here instead.
   const handleChartSelect = useCallback(
-    (artist: ArtistRow) =>
-      setSelectedArtist(current =>
-        current?.artistId === artist.artistId ? null : artist
-      ),
+    (artist: ArtistRow) => setSelectedArtist(artist),
     []
   )
 
-  // Was fixed at 50, so at page size 10 the loading state stood five times
-  // taller than the content that replaced it.
-  const skeletonRows = useMemo(
-    () => Array.from({ length: pageSize }, (_, index) => index),
-    [pageSize]
-  )
+  if (error) {
+    return <Text variant="error">{error.message}</Text>
+  }
 
-  // The layout is as much a precondition for drawing a row as the data is.
-  const showSkeleton = page.isLoading || sessionLoading || prefs.isPending
-
-  if (page.error) {
-    return <Text variant="error">{page.error.message}</Text>
+  if (isLoading || sessionLoading || prefs.isPending || !page) {
+    return <Skeleton className="h-[60vh]" />
   }
 
   return (
-    <ArtistsTableContext.Provider value={tableContext}>
+    <>
       <Flex direction="col" gap="gap-4" className="w-full">
         <Flex justify="between" align="center" className="w-full">
           <input
@@ -174,52 +135,39 @@ const ArtistsView = () => {
 
         {mode === 'Table' ? (
           <ArtistsTable
-            rows={page.rows}
+            page={page}
             sorting={sorting}
             columnOrder={prefs.visibleColumnIds}
             columnVisibility={prefs.columnVisibility}
-            total={page.total}
-            search={search}
-            skeletonRows={skeletonRows}
-            showSkeleton={showSkeleton}
-            isPlaceholderData={page.isPlaceholderData}
+            isPlaceholderData={isPlaceholderData}
             selectedArtistId={selectedArtist?.artistId}
             onSortingChange={handleSortingChange}
             onSelect={setSelectedArtist}
           />
         ) : (
           <ArtistsChart
-            rows={page.rows}
-            measure={measure}
-            orderedBy={
-              activeSortId ? ARTIST_COLUMN_LABELS.get(activeSortId) : undefined
-            }
-            descending={sorting[0]?.desc ?? true}
-            firstRow={page.firstRow}
-            total={page.total}
-            search={search}
-            skeletonRows={skeletonRows}
-            showSkeleton={showSkeleton}
-            isPlaceholderData={page.isPlaceholderData}
+            page={page}
+            measures={measures}
+            isPlaceholderData={isPlaceholderData}
             selectedArtistId={selectedArtist?.artistId}
             onSelect={handleChartSelect}
             onConfigureColumns={prefs.handleOpen}
           />
         )}
 
-        {page.totalPages > 0 && (
+        {page.total > 0 && (
           <Flex direction="col" align="center" gap="gap-2" className="w-full">
             <Pagination
-              currentPage={pageIndex + 1}
-              totalPages={page.totalPages}
+              currentPage={query.offset / query.limit + 1}
+              totalPages={Math.ceil(page.total / page.limit)}
               onPageChange={handlePageChange}
-              pageSize={pageSize}
+              pageSize={query.limit}
               onPageSizeChange={handlePageSizeChange}
             />
             <Text variant="caption" size="small">
-              Showing {page.firstRow.toLocaleString()}&ndash;
-              {page.lastRow.toLocaleString()} of {page.total.toLocaleString()}{' '}
-              artists
+              Showing {(page.offset + 1).toLocaleString()}&ndash;
+              {(page.offset + page.rows.length).toLocaleString()} of{' '}
+              {page.total.toLocaleString()} artists
             </Text>
           </Flex>
         )}
@@ -245,7 +193,7 @@ const ArtistsView = () => {
           onClose={handleCloseDetail}
         />
       )}
-    </ArtistsTableContext.Provider>
+    </>
   )
 }
 

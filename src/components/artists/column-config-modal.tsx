@@ -181,12 +181,6 @@ const ColumnConfigModal = ({
   // always a fresh mount.
   const [draft, setDraft] = useState<string[]>(columns)
 
-  // dnd-kit mounts its aria-live node on document.body, which headlessui marks
-  // inert -- so the handle's aria-describedby would point at a hidden node and
-  // announce nothing. State, not a ref, because DndContext must re-render once
-  // the node exists.
-  const [liveRegion, setLiveRegion] = useState<HTMLElement | null>(null)
-
   const sensors = useSensors(
     useSensor(PointerSensor, POINTER_OPTIONS),
     useSensor(KeyboardSensor, KEYBOARD_OPTIONS)
@@ -258,45 +252,6 @@ const ColumnConfigModal = ({
     }
   }, [canSave, draft, onApply, onClose, onSave])
 
-  const announcements = useMemo(() => {
-    const labelOf = (id: string | number) =>
-      LABELS.get(String(id)) ?? String(id)
-    const indexOf = (id: string | number) => visibleIds.indexOf(String(id)) + 1
-
-    return {
-      onDragStart: ({ active }: { active: { id: string | number } }) =>
-        `Picked up ${labelOf(active.id)}, position ${indexOf(active.id)} of ${visibleIds.length}.`,
-      onDragOver: ({ over }: { over: { id: string | number } | null }) =>
-        over
-          ? `Moved to position ${indexOf(over.id)} of ${visibleIds.length}.`
-          : undefined,
-      onDragEnd: ({
-        active,
-        over
-      }: {
-        active: { id: string | number }
-        over: { id: string | number } | null
-      }) =>
-        over
-          ? `${labelOf(active.id)} dropped at position ${indexOf(over.id)} of ${visibleIds.length}.`
-          : `${labelOf(active.id)} returned to its original position.`,
-      onDragCancel: ({ active }: { active: { id: string | number } }) =>
-        `Reordering cancelled. ${labelOf(active.id)} returned to its original position.`
-    }
-  }, [visibleIds])
-
-  const accessibility = useMemo(
-    () => ({
-      announcements,
-      screenReaderInstructions: {
-        draggable:
-          'Press space to pick up this column, the arrow keys to move it, space to drop it, and escape to cancel.'
-      },
-      container: liveRegion ?? undefined
-    }),
-    [announcements, liveRegion]
-  )
-
   const byGroup = useMemo(
     () =>
       COLUMN_GROUPS.map(group => ({
@@ -341,7 +296,7 @@ const ColumnConfigModal = ({
         {/* Sticky so the order list stays in view while the catalog scrolls
             past it. One scroll container only -- nested ones fight dnd-kit's
             auto-scroll. */}
-        <div className="sticky top-0 self-start" ref={setLiveRegion}>
+        <div className="sticky top-0 self-start">
           <Text variant="subheading" size="small">
             Order ({visibleIds.length} shown)
           </Text>
@@ -350,7 +305,6 @@ const ColumnConfigModal = ({
             collisionDetection={closestCenter}
             modifiers={MODIFIERS}
             onDragEnd={handleDragEnd}
-            accessibility={accessibility}
           >
             <SortableContext
               items={visibleIds}

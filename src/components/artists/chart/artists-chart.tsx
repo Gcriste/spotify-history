@@ -2,10 +2,10 @@
 
 import { useCallback, useMemo } from 'react'
 import { Button, Text } from '@/components/common'
-import type { ArtistRow } from '@/lib/artists'
+import { ARTIST_COLUMN_LABELS } from '@/lib/artist-columns'
+import type { ArtistPage, ArtistRow } from '@/lib/artists'
 import { formatMeasure } from '../formatters'
 import type { ChartMeasure } from './use-chart-measure'
-import Skeleton from '@/components/common/skeleton'
 
 /** Rank, artist, bar track, value. Shared by the header and every row. */
 const ROW_GRID =
@@ -21,12 +21,6 @@ type ArtistBarProps = {
   onSelect: (artist: ArtistRow) => void
 }
 
-/**
- * Hoisted for the same reason `ArtistTableRow` is: an inline handler in the
- * parent's `map` is what `react-perf` flags, and a 100-row page rebuilds all of
- * them. Unlike the grid row there is no nested interactive control, so a plain
- * `button` carries Enter and Space without a key handler.
- */
 const ArtistBar = ({
   artist,
   rank,
@@ -38,11 +32,6 @@ const ArtistBar = ({
 }: ArtistBarProps) => {
   const handleSelect = useCallback(() => onSelect(artist), [artist, onSelect])
 
-  /**
-   * Inline because the width *is* the datum. The 0.5% floor keeps a real but
-   * tiny value from rendering as nothing, while a measured zero and a null both
-   * stay at exactly nothing -- the distinction `countCell` draws in the grid.
-   */
   const fill = useMemo(
     () => ({
       width: value && max > 0 ? `${Math.max((value / max) * 100, 0.5)}%` : '0%'
@@ -86,18 +75,8 @@ const ArtistBar = ({
 }
 
 type ArtistsChartProps = {
-  rows: ArtistRow[]
-  /** Null when every numeric column is hidden. */
-  measure: ChartMeasure | null
-  /** Catalog label of the column the server actually ordered by. */
-  orderedBy: string | undefined
-  descending: boolean
-  /** Rank of the first row in the current ordering, for the row numbers. */
-  firstRow: number
-  total: number
-  search: string
-  skeletonRows: number[]
-  showSkeleton: boolean
+  page: ArtistPage
+  measures: ChartMeasure[]
   isPlaceholderData: boolean
   selectedArtistId: string | undefined
   onSelect: (artist: ArtistRow) => void
@@ -105,20 +84,19 @@ type ArtistsChartProps = {
 }
 
 const ArtistsChart = ({
-  rows,
-  measure,
-  orderedBy,
-  descending,
-  firstRow,
-  total,
-  search,
-  skeletonRows,
-  showSkeleton,
+  page,
+  measures,
   isPlaceholderData,
   selectedArtistId,
   onSelect,
   onConfigureColumns
 }: ArtistsChartProps) => {
+  // Off `page.sort`, not the live selection: while `keepPreviousData` holds the
+  // last page the dropdown may already point elsewhere, and drawing one sort's
+  // rows under another's labels is the bug this replaced.
+  const measure =
+    measures.find(entry => entry.id === page.sort) ?? measures[0] ?? null
+
   /**
    * A pass, not `rows[0]`: under `direction: 'asc'` the largest value is the
    * last row, and the sparse columns put nulls anywhere.
@@ -126,12 +104,12 @@ const ArtistsChart = ({
   const max = useMemo(() => {
     if (!measure) return 0
     let highest = 0
-    for (const row of rows) {
+    for (const row of page.rows) {
       const value = row[measure.id as keyof ArtistRow]
       if (typeof value === 'number' && value > highest) highest = value
     }
     return highest
-  }, [measure, rows])
+  }, [measure, page.rows])
 
   if (!measure) {
     return (
@@ -151,15 +129,18 @@ const ArtistsChart = ({
    * sorted by a column that cannot be drawn. Saying so beats quietly re-sorting
    * the user's data because they clicked a view toggle.
    */
-  const orderedByMeasure = orderedBy === measure.label
+  const orderedBy = ARTIST_COLUMN_LABELS.get(page.sort)
   const scale =
     max > 0
       ? `bars scaled to this page's largest, ${formatMeasure(measure.id, max)}.`
       : `no ${measure.label.toLowerCase()} values on this page.`
 
-  const caption = orderedByMeasure
-    ? `${measure.label}, ${descending ? 'highest' : 'lowest'} first — ${scale}`
-    : `Ordered by ${orderedBy}. Bars show ${measure.label}, ${scale}`
+  const caption =
+    orderedBy === measure.label
+      ? `${measure.label}, ${
+          page.direction === 'desc' ? 'highest' : 'lowest'
+        } first — ${scale}`
+      : `Ordered by ${orderedBy}. Bars show ${measure.label}, ${scale}`
 
   return (
     <div className="flex w-full flex-col gap-2">
@@ -178,47 +159,35 @@ const ArtistsChart = ({
             isPlaceholderData ? 'opacity-60 transition-opacity' : undefined
           }
         >
-          {showSkeleton &&
-            skeletonRows.map(index => (
-              <div
-                key={index}
-                className={`${ROW_GRID} border-b border-border-subtle px-3 py-1.5`}
-              >
-                <Skeleton />
-                <Skeleton />
-                <Skeleton />
-                <Skeleton />
-              </div>
-            ))}
-
-          {!showSkeleton && total === 0 && (
+          {page.total === 0 && (
             <div className="px-3 py-6 text-center">
               <Text variant="caption">
-                {search ? `No artists match "${search}".` : 'No artists found.'}
+                {page.search
+                  ? `No artists match "${page.search}".`
+                  : 'No artists found.'}
               </Text>
             </div>
           )}
 
-          {!showSkeleton &&
-            rows.map((row, index) => {
-              const value = row[measure.id as keyof ArtistRow]
-              return (
-                <ArtistBar
-                  key={row.artistId}
-                  artist={row}
-                  rank={firstRow + index}
-                  measureId={measure.id}
-                  value={typeof value === 'number' ? value : null}
-                  max={max}
-                  selected={row.artistId === selectedArtistId}
-                  onSelect={onSelect}
-                />
-              )
-            })}
+          {page.rows.map((row, index) => {
+            const value = row[measure.id as keyof ArtistRow]
+            return (
+              <ArtistBar
+                key={row.artistId}
+                artist={row}
+                rank={page.offset + index + 1}
+                measureId={measure.id}
+                value={typeof value === 'number' ? value : null}
+                max={max}
+                selected={row.artistId === selectedArtistId}
+                onSelect={onSelect}
+              />
+            )
+          })}
         </div>
       </div>
 
-      {!showSkeleton && total > 0 && (
+      {page.total > 0 && (
         <Text variant="caption" size="small">
           {caption}
         </Text>

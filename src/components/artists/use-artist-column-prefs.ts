@@ -4,6 +4,7 @@ import {
   useColumnConfig,
   useSaveColumnConfig
 } from '@/hooks/use-table-preferences'
+import { useUser } from '@/hooks/use-user'
 import {
   ARTIST_COLUMN_IDS,
   DEFAULT_ARTIST_COLUMN_IDS,
@@ -12,25 +13,20 @@ import {
 } from '@/lib/artist-columns'
 
 type Options = {
-  ownerKey: string
-  isSignedIn: boolean
-  enabled: boolean
-  activeSortId: string | undefined
+  sortId: string
   onSortedColumnHidden: (notice: string) => void
 }
 
 export const useArtistColumnPrefs = ({
-  ownerKey,
-  isSignedIn,
-  enabled,
-  activeSortId,
+  sortId,
   onSortedColumnHidden
 }: Options) => {
   const [configOpen, setConfigOpen] = useState(false)
+  const { isSignedIn } = useUser()
 
-  const prefs = useColumnConfig(ownerKey, enabled)
-  const applyColumns = useApplyColumnConfig(ownerKey)
-  const saveColumns = useSaveColumnConfig(ownerKey)
+  const prefs = useColumnConfig()
+  const applyColumns = useApplyColumnConfig()
+  const saveColumns = useSaveColumnConfig()
 
   const hiddenColumnIds = isSignedIn
     ? NO_HIDDEN_COLUMN_IDS
@@ -52,13 +48,13 @@ export const useArtistColumnPrefs = ({
     (next: string[]) => {
       applyColumns(next)
 
-      if (activeSortId && !next.includes(activeSortId)) {
+      if (!next.includes(sortId)) {
         onSortedColumnHidden(
           'Sorting reset to Plays — the column it used was hidden.'
         )
       }
     },
-    [activeSortId, applyColumns, onSortedColumnHidden]
+    [applyColumns, onSortedColumnHidden, sortId]
   )
 
   const handleSave = useCallback(

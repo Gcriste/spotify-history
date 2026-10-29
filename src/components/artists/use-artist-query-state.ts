@@ -4,6 +4,7 @@ import debounce from 'lodash/debounce'
 import { DEFAULT_LIMIT, DEFAULT_SORT } from '@/lib/artist-query'
 import type { ArtistQuery, ArtistSortField } from '@/lib/artist-query'
 import { SIGNED_IN_ONLY_COLUMN_IDS } from '@/lib/artist-columns'
+import { useUser } from '@/hooks/use-user'
 
 const DEFAULT_SORTING: SortingState = [{ id: DEFAULT_SORT, desc: true }]
 
@@ -76,8 +77,9 @@ const reducer = (state: State, action: Action): State => {
   }
 }
 
-export const useArtistQueryState = (isSignedIn: boolean) => {
+export const useArtistQueryState = () => {
   const [state, dispatch] = useReducer(reducer, INITIAL)
+  const { isSignedIn } = useUser()
   const {
     sorting,
     pageIndex,
@@ -144,7 +146,7 @@ export const useArtistQueryState = (isSignedIn: boolean) => {
     resetSort('Sorting reset to Plays — favorites need an account.')
   }, [isSignedIn, resetSort, sortIsSignedInOnly])
 
-  const query = useMemo<ArtistQuery>(
+  const query = useMemo<Required<ArtistQuery>>(
     () => ({
       limit: pageSize,
       offset: pageIndex * pageSize,
@@ -158,13 +160,8 @@ export const useArtistQueryState = (isSignedIn: boolean) => {
   return {
     query,
     sorting,
-    pageIndex,
-    pageSize,
     searchInput,
-    search,
     sortNotice,
-    activeSortId: activeSort?.id,
-    sortedByFavorite: activeSort?.id === 'favorited',
     mode,
     handleSearchChange,
     handleSortingChange,

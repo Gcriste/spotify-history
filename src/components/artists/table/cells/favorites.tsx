@@ -2,21 +2,15 @@ import { useCallback } from 'react'
 import type { Cell } from './shared'
 import { stopKeyPropagation, stopPropagation } from './shared'
 import { FaRegStar, FaStar } from 'react-icons/fa'
-import { useArtistTableContext } from '../../context'
 import { useToggleArtistFavorite } from '@/hooks/use-artists'
 
 export const FavoriteCell = (info: Cell) => {
   const { artistId, name, favorited } = info.row.original
-  const { ownerKey, onFavoriteSettled } = useArtistTableContext()
-  const toggle = useToggleArtistFavorite(ownerKey)
+  const toggle = useToggleArtistFavorite()
 
   const handleClick = useCallback(
-    () =>
-      toggle.mutate(
-        { artistId, favorited: !favorited },
-        { onSettled: onFavoriteSettled }
-      ),
-    [artistId, favorited, onFavoriteSettled, toggle]
+    () => toggle.mutate({ artistId, favorited: !favorited }),
+    [artistId, favorited, toggle]
   )
 
   return (

@@ -3,6 +3,7 @@
 import { Text } from '@/components/common'
 import { useHighlights } from '@/hooks/use-highlights'
 import type { Highlight } from '@/hooks/use-highlights'
+import Skeleton from '../common/skeleton'
 
 const COMPACT = new Intl.NumberFormat(undefined, {
   notation: 'compact',
@@ -41,15 +42,6 @@ const HighlightTile = ({ highlight }: { highlight: Highlight }) => (
   </div>
 )
 
-/** Tile-shaped, so the row does not change height when the data lands. */
-const SkeletonTile = () => (
-  <div className={TILE_CLASS}>
-    <div
-      className={`mt-2 h-24 w-full rounded bg-[linear-gradient(90deg,#27272a_0px,#3f3f46_300px,#27272a_600px)] bg-[length:1400px_100%] animate-shimmer`}
-    />
-  </div>
-)
-
 const HeroStats = () => {
   const { data, isLoading, error } = useHighlights()
 
@@ -63,7 +55,11 @@ const HeroStats = () => {
       className="grid w-full grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5"
     >
       {isLoading
-        ? SKELETONS.map(index => <SkeletonTile key={index} />)
+        ? SKELETONS.map(index => (
+            <div key={index} className={TILE_CLASS}>
+              <Skeleton className="mt-2 h-24 w-full" />
+            </div>
+          ))
         : data?.highlights.map(highlight => (
             <HighlightTile key={highlight.kind} highlight={highlight} />
           ))}

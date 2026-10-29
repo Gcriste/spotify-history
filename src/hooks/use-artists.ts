@@ -14,48 +14,27 @@ import {
 } from '@/lib/artist-query'
 import type { ArtistQuery } from '@/lib/artist-query'
 import type { ArtistPage, ArtistPatch } from '@/lib/artists'
+import { useUser } from './use-user'
 
-/**
- * Type-only import from a `server-only` module.
- *
- * `src/lib/artists.ts` imports `server-only`, which throws if it is ever
- * pulled into a client bundle -- but `import type` is erased at compile time,
- * so no runtime import exists and the guard is never tripped. This keeps the
- * response contract defined in exactly one place.
- *
- * The *request* contract lives in `@/lib/artist-query` instead, which carries
- * no `server-only` marker, because the defaults below are values rather than
- * types and so cannot be erased the same way.
- */
 export type { ArtistPage, ArtistPatch }
 
 export const artistKeys = {
   all: ['artists'] as const,
-  /**
-   * Owner before params, so a mutation can patch every cached page for one
-   * user with a prefix filter and never touch another account's pages. Without
-   * the owner here, the key is byte-identical across a sign-out and React
-   * Query would serve one user's favorites to the next.
-   */
   owner: (ownerKey: string) => [...artistKeys.all, ownerKey] as const,
-  // Every param is part of the key: a sort click or a new search term is a
-  // different page of results, not a stale copy of the same one.
   page: (ownerKey: string, params: Required<ArtistQuery>) =>
     [...artistKeys.owner(ownerKey), params] as const
 }
 
-export const useArtists = (
-  ownerKey: string,
-  {
-    limit = DEFAULT_LIMIT,
-    offset = 0,
-    sort = DEFAULT_SORT,
-    direction = DEFAULT_DIRECTION,
-    search = ''
-  }: ArtistQuery = {},
-  enabled = true
-) =>
-  useQuery({
+export const useArtists = ({
+  limit = DEFAULT_LIMIT,
+  offset = 0,
+  sort = DEFAULT_SORT,
+  direction = DEFAULT_DIRECTION,
+  search = ''
+}: ArtistQuery = {}) => {
+  const { ownerKey, isLoading } = useUser()
+
+  return useQuery({
     queryKey: artistKeys.page(ownerKey, {
       limit,
       offset,
@@ -81,22 +60,12 @@ export const useArtists = (
 
       return response.json()
     },
-    // Without this the session is still resolving, so every load would fire a
-    // second request at `ownerKey: ''` and cache a signed-out page forever.
-    enabled,
-    // Without this, every sort click or keystroke drops back to the loading
-    // state and the table collapses to zero height. `keepPreviousData` holds
-    // the previous page on screen and flags it via `isPlaceholderData`.
+
+    enabled: !isLoading,
     placeholderData: keepPreviousData
   })
+}
 
-/**
- * Applies a patch to one artist wherever it sits in the cache.
- *
- * Several pages for one owner are cached at once -- the search results, the
- * page `keepPreviousData` is holding, and whatever was paged through -- so a
- * star click has to reach all of them or paging back shows the old state.
- */
 const patchCachedPages = (
   queryClient: QueryClient,
   ownerKey: string,
@@ -118,6 +87,24 @@ const patchCachedPages = (
     }
   )
 
+const invalidateReorderedPages = (
+  queryClient: QueryClient,
+  ownerKey: string,
+  patch: ArtistPatch
+) =>
+  queryClient.invalidateQueries({
+    queryKey: artistKeys.owner(ownerKey),
+    predicate: ({ state }) => {
+      const page = state.data as ArtistPage | undefined
+      console.log('page', {
+        page,
+        patch,
+        isTrue: page !== undefined && page.sort in patch
+      })
+      return page !== undefined && page.sort in patch
+    }
+  })
+
 const errorFrom = async (response: Response, fallback: string) => {
   const payload = (await response.json().catch(() => null)) as {
     error?: string
@@ -125,20 +112,12 @@ const errorFrom = async (response: Response, fallback: string) => {
   return new Error(payload?.error ?? `${fallback} (${response.status})`)
 }
 
-/**
- * Optimistic-with-rollback over `patchCachedPages`, which is the same three
- * handlers for every per-user column: snapshot the whole owner subtree (the
- * patch may have touched several entries), apply the guess, restore on
- * failure, re-apply the server's confirmed patch on success.
- *
- * Callers supply only what differs -- the request, and the patch to guess.
- */
 const useArtistPatchMutation = <TVariables>(
-  ownerKey: string,
   mutationFn: (variables: TVariables) => Promise<ArtistPatch>,
   optimisticPatch: (variables: TVariables) => ArtistPatch
 ) => {
   const queryClient = useQueryClient()
+  const { ownerKey } = useUser()
 
   return useMutation({
     mutationFn,
@@ -156,15 +135,17 @@ const useArtistPatchMutation = <TVariables>(
         queryClient.setQueryData(key, page)
       )
     },
-    onSuccess: patch => patchCachedPages(queryClient, ownerKey, patch)
+    onSuccess: patch => {
+      patchCachedPages(queryClient, ownerKey, patch)
+      invalidateReorderedPages(queryClient, ownerKey, patch)
+    }
   })
 }
 
 type FavoriteVariables = { artistId: string; favorited: boolean }
 
-export const useToggleArtistFavorite = (ownerKey: string) =>
+export const useToggleArtistFavorite = () =>
   useArtistPatchMutation(
-    ownerKey,
     async ({ artistId, favorited }: FavoriteVariables) => {
       const response = await fetch(
         `/api/artists/${encodeURIComponent(artistId)}/favorite`,
@@ -182,12 +163,11 @@ export const useToggleArtistFavorite = (ownerKey: string) =>
 
 type NoteVariables = { artistId: string; body: string }
 
-export const useSaveArtistNote = (ownerKey: string) =>
+export const useSaveArtistNote = () =>
   useArtistPatchMutation(
-    ownerKey,
     async ({ artistId, body }: NoteVariables) => {
       const response = await fetch(
-        `/api/artists/${encodeURIComponent(artistId)}/note`,
+        `/api/artists/${encodeURIComponent(artistId)}/ote`,
         {
           method: 'PUT',
           headers: { 'content-type': 'application/json' },
@@ -201,7 +181,5 @@ export const useSaveArtistNote = (ownerKey: string) =>
 
       return (await response.json()) as ArtistPatch
     },
-    // Mirrors the server's normalisation, so the optimistic value and the
-    // confirmed one are the same string.
     ({ artistId, body }) => ({ artistId, notes: body.trim() || null })
   )

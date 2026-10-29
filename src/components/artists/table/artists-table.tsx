@@ -9,10 +9,9 @@ import {
 import type { OnChangeFn, Row, SortingState } from '@tanstack/react-table'
 import { Text } from '@/components/common'
 import { LOCKED_COLUMN_ID, NUMERIC_COLUMN_IDS } from '@/lib/artist-columns'
-import type { ArtistRow } from '@/lib/artists'
+import type { ArtistPage, ArtistRow } from '@/lib/artists'
 import { COLUMNS } from './cells/columns'
 import { ArtistTableHeader } from './table-header'
-import Skeleton from '@/components/common/skeleton'
 
 type ArtistTableRowProps = {
   row: Row<ArtistRow>
@@ -76,14 +75,10 @@ const ArtistTableRow = ({ row, selected, onSelect }: ArtistTableRowProps) => {
 }
 
 type ArtistsTableProps = {
-  rows: ArtistRow[]
+  page: ArtistPage
   sorting: SortingState
   columnOrder: string[]
   columnVisibility: Record<string, boolean>
-  total: number
-  search: string
-  skeletonRows: number[]
-  showSkeleton: boolean
   isPlaceholderData: boolean
   selectedArtistId: string | undefined
   onSortingChange: OnChangeFn<SortingState>
@@ -91,21 +86,17 @@ type ArtistsTableProps = {
 }
 
 const ArtistsTable = ({
-  rows,
+  page,
   sorting,
   columnOrder,
   columnVisibility,
-  total,
-  search,
-  skeletonRows,
-  showSkeleton,
   isPlaceholderData,
   selectedArtistId,
   onSortingChange,
   onSelect
 }: ArtistsTableProps) => {
   const table = useReactTable({
-    data: rows,
+    data: page.rows,
     columns: COLUMNS,
     state: { sorting, columnOrder, columnVisibility },
     onSortingChange,
@@ -121,7 +112,7 @@ const ArtistsTable = ({
     // A third click would otherwise clear sorting entirely, snapping the grid
     // back to the server default with no header indicator explaining why.
     enableSortingRemoval: false,
-    rowCount: total,
+    rowCount: page.total,
     getCoreRowModel: getCoreRowModel()
   })
 
@@ -141,54 +132,34 @@ const ArtistsTable = ({
         className="w-full border-separate border-spacing-0 text-left"
       >
         <ArtistTableHeader table={table} />
-
         <tbody
           className={
             isPlaceholderData ? 'opacity-60 transition-opacity' : undefined
           }
         >
-          {showSkeleton &&
-            skeletonRows.map(index => (
-              <tr key={index}>
-                {visibleColumns.map(column => (
-                  <td
-                    key={column.id}
-                    className="border-b border-border-subtle px-3 py-2"
-                  >
-                    <Skeleton />
-                  </td>
-                ))}
-              </tr>
-            ))}
-
-          {!showSkeleton && total === 0 && (
+          {page.total === 0 && (
             <tr>
-              {/* `colSpan={0}` means "to the end of the column group" in HTML,
-                which renders a zero-width cell. */}
               <td
                 colSpan={visibleColumns.length || 1}
                 className="px-3 py-6 text-center"
               >
                 <Text variant="caption">
-                  {search
-                    ? `No artists match "${search}".`
+                  {page.search
+                    ? `No artists match "${page.search}".`
                     : 'No artists found.'}
                 </Text>
               </td>
             </tr>
           )}
 
-          {!showSkeleton &&
-            table
-              .getRowModel()
-              .rows.map(row => (
-                <ArtistTableRow
-                  key={row.id}
-                  row={row}
-                  selected={row.original.artistId === selectedArtistId}
-                  onSelect={onSelect}
-                />
-              ))}
+          {table.getRowModel().rows.map(row => (
+            <ArtistTableRow
+              key={row.id}
+              row={row}
+              selected={row.original.artistId === selectedArtistId}
+              onSelect={onSelect}
+            />
+          ))}
         </tbody>
       </table>
     </div>

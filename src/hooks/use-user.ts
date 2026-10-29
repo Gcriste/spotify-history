@@ -8,6 +8,7 @@ export const useUser = () => {
 
   return {
     user,
+    ownerKey: user?.id ?? '',
     firstName: user?.firstName,
     lastName: user?.lastName,
     email: user?.email,
