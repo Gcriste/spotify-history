@@ -1,5 +1,4 @@
 import { useCallback, useMemo } from 'react'
-import Box from './box'
 import Button from './button'
 import Text from './text'
 import Dropdown from './dropdown'
@@ -17,6 +16,11 @@ type PageItem = number | 'gap-start' | 'gap-end'
 
 /** Pages shown either side of the current one. */
 const WINDOW = 1
+
+// Module scope: `react-perf` flags a fresh array or arrow as a prop, and
+// Dropdown memoises its configs on `[options, optionToConfig]`.
+const PAGE_SIZES = [10, 25, 50, 100]
+const pageSizeToConfig = (size: number) => ({ id: size.toString() })
 
 /**
  * Widest the strip ever gets: first, last, the window, and a page on each side
@@ -74,8 +78,8 @@ const Pagination: React.FC<PaginationProps> = ({
   )
 
   return (
-    <Box className="flex items-center grow w-full">
-      <Box className="flex items-center justify-center space-x-2 grow">
+    <div className="flex items-center grow w-full">
+      <div className="flex items-center justify-center space-x-2 grow">
         <Button
           onClick={handlePageClick(currentPage - 1)}
           disabled={currentPage <= 1}
@@ -109,18 +113,18 @@ const Pagination: React.FC<PaginationProps> = ({
         >
           &gt;
         </Button>
-      </Box>
+      </div>
       {pageSize && onPageSizeChange && (
-        <Box className="self-end w-24">
+        <div className="self-end w-24">
           <Dropdown
-            options={[10, 25, 50, 100]}
-            optionToConfig={o => ({ id: o.toString() })}
+            options={PAGE_SIZES}
+            optionToConfig={pageSizeToConfig}
             value={pageSize}
             onChange={onPageSizeChange}
           />
-        </Box>
+        </div>
       )}
-    </Box>
+    </div>
   )
 }
 

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { CATALOGS } from '@/lib/artist-columns'
 import { getOwnerKey } from '@/lib/owner'
+import { parseEnum } from '@/lib/params'
 import {
   DEFAULT_TABLE_KEY,
   TABLE_KEYS,
@@ -12,12 +13,6 @@ import { selectColumnConfig, upsertColumnConfig } from '@/lib/table-preferences'
 import type { TableKey } from '@/lib/table-preferences-query'
 
 export const dynamic = 'force-dynamic'
-
-const parseEnum = <T extends string>(
-  raw: string | null,
-  allowed: readonly T[],
-  fallback: T
-): T => (allowed.includes(raw as T) ? (raw as T) : fallback)
 
 const tableKeyOf = (request: NextRequest): TableKey =>
   parseEnum(

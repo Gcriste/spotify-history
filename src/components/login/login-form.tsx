@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button, Flex, Text } from '../common'
+import { INPUT_CLASS } from '../common/form-field'
 import { signIn, signUp } from '@/services/auth'
 
 type AuthFormValues = {
@@ -13,8 +14,7 @@ type AuthFormValues = {
   password: string
 }
 
-const inputClass =
-  'w-full p-2 border border-border-strong rounded mb-2 focus:outline-none focus:border-primary'
+const inputClass = `${INPUT_CLASS} mb-2`
 
 const LoginForm = () => {
   const router = useRouter()

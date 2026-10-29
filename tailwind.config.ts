@@ -1,5 +1,4 @@
 import type { Config } from 'tailwindcss'
-import defaultTheme from 'tailwindcss/defaultTheme'
 
 // Channel triplets, not hex: `<alpha-value>` is what keeps opacity modifiers
 // like `bg-primary/10` working. The values live in globals.css.
@@ -9,9 +8,6 @@ const config: Config = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
-      fontFamily: {
-        primary: ['Inter', ...defaultTheme.fontFamily.sans]
-      },
       colors: {
         background: token('background'),
         surface: token('surface'),

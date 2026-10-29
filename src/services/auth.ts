@@ -5,7 +5,7 @@ import { inferAdditionalFields } from 'better-auth/client/plugins'
  * Browser-side auth client — a typed transport over `/api/auth/*`, which is
  * served by `src/lib/auth.ts` via `src/app/api/auth/[...all]/route.ts`.
  */
-export const authClient = createAuthClient({
+const authClient = createAuthClient({
   plugins: [
     inferAdditionalFields({
       user: {

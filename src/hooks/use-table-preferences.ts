@@ -11,7 +11,7 @@ export type ColumnConfigResponse = {
   canSave: boolean
 }
 
-export const tablePreferenceKeys = {
+const tablePreferenceKeys = {
   all: ['table-preferences'] as const,
   // Keyed by owner so signing in/out refetches, and one user's layout is never
   // served to whoever signs in next in the same tab.

@@ -7,7 +7,8 @@ type FormFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   error?: string
 }
 
-const inputClass =
+/** Exported so hand-rolled inputs (the login form) match these without a copy. */
+export const INPUT_CLASS =
   'w-full p-2 border border-border-strong rounded focus:outline-none focus:border-primary'
 
 const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
@@ -19,7 +20,7 @@ const FormField = forwardRef<HTMLInputElement, FormFieldProps>(
         <label htmlFor={inputId} className="block mb-1">
           <Text size="small">{label}</Text>
         </label>
-        <input id={inputId} ref={ref} className={inputClass} {...rest} />
+        <input id={inputId} ref={ref} className={INPUT_CLASS} {...rest} />
         {error && <Text variant="error">{error}</Text>}
       </div>
     )

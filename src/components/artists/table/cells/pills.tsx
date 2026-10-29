@@ -1,4 +1,5 @@
 import { EMPTY } from './shared'
+import type { Cell } from './shared'
 
 export const Pills = ({
   values,
@@ -23,3 +24,22 @@ export const Pills = ({
     </span>
   )
 }
+
+/**
+ * Both pill columns show a truncated array beside the full count it was cut
+ * from -- the SQL slices to three, `genre_count`/`countries` hold the total.
+ */
+export const pillsCell =
+  (
+    valuesKey: 'genres' | 'topCountries',
+    totalKey: 'genreCount' | 'countries'
+  ) =>
+  (info: Cell) => {
+    const values = info.row.original[valuesKey]
+    return (
+      <Pills
+        values={values}
+        extra={info.row.original[totalKey] - values.length}
+      />
+    )
+  }

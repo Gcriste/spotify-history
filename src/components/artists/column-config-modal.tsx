@@ -24,7 +24,7 @@ import { FaGripVertical, FaTimes } from 'react-icons/fa'
 import type { DragEndEvent } from '@dnd-kit/core'
 import { Button, Modal, Text } from '@/components/common'
 import {
-  ARTIST_COLUMN_CATALOG,
+  ARTIST_COLUMN_GROUPS as GROUPS,
   ARTIST_COLUMN_LABELS as LABELS,
   COLUMN_GROUPS,
   DEFAULT_ARTIST_COLUMN_PREFS,
@@ -33,10 +33,6 @@ import {
 import { reorderVisible } from '@/lib/table-preferences-query'
 import type { ColumnPref } from '@/lib/table-preferences-query'
 
-const GROUPS = new Map(
-  ARTIST_COLUMN_CATALOG.map(e => [e.id as string, e.group as string])
-)
-
 // Module scope: `useSensor` memoises on its options object, so a fresh literal
 // would rebuild the sensor every render.
 const MODIFIERS = [restrictToVerticalAxis, restrictToParentElement]
@@ -44,16 +40,6 @@ const MODIFIERS = [restrictToVerticalAxis, restrictToParentElement]
 // announces a pickup that never happened.
 const POINTER_OPTIONS = { activationConstraint: { distance: 8 } }
 const KEYBOARD_OPTIONS = { coordinateGetter: sortableKeyboardCoordinates }
-
-const SCREEN_READER_INSTRUCTIONS = {
-  draggable:
-    'Press space to pick up this column, the arrow keys to move it, space to drop it, and escape to cancel.'
-}
-
-const HANDLE_CLASS =
-  'cursor-grab touch-none rounded p-1 text-faint hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-const ICON_BUTTON_CLASS =
-  'rounded p-1 text-faint hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 type SortableRowProps = {
   id: string
@@ -101,15 +87,12 @@ const SortableRow = ({
           <FaGripVertical aria-hidden className="h-3.5 w-3.5" />
         </span>
       ) : (
-        // Spread, not named props: react-perf only inspects literal JSX
-        // attribute values, and this keeps dnd-kit's role/tabIndex/aria
-        // attributes together.
         <button
           type="button"
           {...attributes}
           {...listeners}
           aria-label={`Reorder ${label}, position ${position} of ${total}`}
-          className={HANDLE_CLASS}
+          className="cursor-grab touch-none rounded p-1 text-faint hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <FaGripVertical aria-hidden className="h-3.5 w-3.5" />
         </button>
@@ -126,7 +109,7 @@ const SortableRow = ({
           type="button"
           onClick={handleHide}
           aria-label={`Hide ${label}`}
-          className={ICON_BUTTON_CLASS}
+          className="rounded p-1 text-faint hover:text-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <FaTimes aria-hidden className="h-3 w-3" />
         </button>
@@ -314,7 +297,10 @@ const ColumnConfigModal = ({
   const accessibility = useMemo(
     () => ({
       announcements,
-      screenReaderInstructions: SCREEN_READER_INSTRUCTIONS,
+      screenReaderInstructions: {
+        draggable:
+          'Press space to pick up this column, the arrow keys to move it, space to drop it, and escape to cancel.'
+      },
       container: liveRegion ?? undefined
     }),
     [announcements, liveRegion]

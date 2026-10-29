@@ -48,17 +48,8 @@ type ModalProps = {
   className?: string
 }
 
-type ModalTitleProps = {
-  children: ReactNode
-  className?: string
-}
-
-type ModalBodyProps = {
-  children: ReactNode
-  className?: string
-}
-
-type ModalFooterProps = {
+/** Title, Body and Footer take the same two props. */
+type ModalSectionProps = {
   children: ReactNode
   className?: string
 }
@@ -104,7 +95,7 @@ const Modal = ({
 
 // DialogTitle renders an <h2> and registers its id as the dialog's
 // aria-labelledby. Styling it directly keeps both.
-const ModalTitle = ({ children, className = '' }: ModalTitleProps) => {
+const ModalTitle = ({ children, className = '' }: ModalSectionProps) => {
   return (
     <DialogTitle className={`${TITLE_CLASS} ${className}`}>
       {children}
@@ -112,11 +103,11 @@ const ModalTitle = ({ children, className = '' }: ModalTitleProps) => {
   )
 }
 
-const ModalBody = ({ children, className = '' }: ModalBodyProps) => {
+const ModalBody = ({ children, className = '' }: ModalSectionProps) => {
   return <div className={`${BODY_CLASS} ${className}`}>{children}</div>
 }
 
-const ModalFooter = ({ children, className = '' }: ModalFooterProps) => {
+const ModalFooter = ({ children, className = '' }: ModalSectionProps) => {
   return <div className={`${FOOTER_CLASS} ${className}`}>{children}</div>
 }
 

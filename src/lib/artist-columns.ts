@@ -12,7 +12,7 @@ import type {
 } from './table-preferences-query'
 import { defaultColumnPrefs } from './table-preferences-query'
 
-export type ColumnGroup =
+type ColumnGroup =
   | 'Yours'
   | 'Identity'
   | 'Genres'
@@ -281,6 +281,14 @@ export const ARTIST_COLUMN_LABELS = new Map<string, string>(
   ARTIST_COLUMN_CATALOG.map(entry => [entry.id as string, entry.label])
 )
 
+/** Catalog group by id, for the configure-columns modal's sections. */
+export const ARTIST_COLUMN_GROUPS = new Map<string, string>(
+  ARTIST_COLUMN_CATALOG.map(entry => [
+    entry.id as string,
+    entry.group as string
+  ])
+)
+
 export const SIGNED_IN_ONLY_COLUMN_IDS = new Set<string>(
   ARTIST_COLUMN_CATALOG.filter(
     entry => 'signedInOnly' in entry && entry.signedInOnly
@@ -294,7 +302,7 @@ export const LOCKED_COLUMN_ID: ArtistColumnId =
   ARTIST_COLUMN_CATALOG.find(entry => 'locked' in entry && entry.locked)?.id ??
   'name'
 
-export const ARTIST_CATALOG: ColumnCatalog = {
+const ARTIST_CATALOG: ColumnCatalog = {
   columns: ARTIST_COLUMN_CATALOG,
   renames: {}
 }

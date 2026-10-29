@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react'
 import { FaBars, FaChevronDown, FaTimes } from 'react-icons/fa'
-import { Box, Button, Text } from '.'
+import { Button, Text } from '.'
 import { useUser } from '@/hooks/use-user'
 import { signOut } from '@/services/auth'
 
@@ -47,7 +47,7 @@ const Navbar = () => {
   // against the near-black page.
   return (
     <nav className="bg-surface border-b border-border shadow-lg">
-      <Box className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
         <Link
           href="/"
           className="text-2xl font-bold hover:text-accent transition duration-200"
@@ -56,7 +56,7 @@ const Navbar = () => {
         </Link>
 
         {/* Primary Navigation */}
-        <Box className="hidden md:flex space-x-4">
+        <div className="hidden md:flex space-x-4">
           {primaryNavItems
             .filter(item => !item.hidden)
             .map(filteredItem => (
@@ -73,10 +73,10 @@ const Navbar = () => {
                 {filteredItem.name}
               </Link>
             ))}
-        </Box>
+        </div>
 
         {/* Auth controls */}
-        <Box className="hidden md:flex items-center space-x-3">
+        <div className="hidden md:flex items-center space-x-3">
           {isSignedIn ? (
             <Menu as="div" className="relative">
               <MenuButton className="flex items-center gap-2 rounded-md px-2 py-1 text-primary hover:text-accent focus:outline-none transition duration-200">
@@ -113,10 +113,10 @@ const Navbar = () => {
               Log in
             </Link>
           )}
-        </Box>
+        </div>
 
         {/* Hamburger Icon */}
-        <Box className="md:hidden">
+        <div className="md:hidden">
           <Button onClick={toggleMenu} variant="ghost" className="text-primary">
             {isOpen ? (
               <FaTimes className="h-6 w-6" />
@@ -124,12 +124,12 @@ const Navbar = () => {
               <FaBars className="h-6 w-6" />
             )}
           </Button>
-        </Box>
-      </Box>
+        </div>
+      </div>
 
       {/* Mobile Menu */}
       {isOpen && (
-        <Box className="md:hidden">
+        <div className="md:hidden">
           <Menu>
             <MenuItems static className="px-4 pt-2 pb-3 space-y-1 text-primary">
               {primaryNavItems.map(item => (
@@ -182,7 +182,7 @@ const Navbar = () => {
               )}
             </MenuItems>
           </Menu>
-        </Box>
+        </div>
       )}
     </nav>
   )

@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Button, Divider, FormField, Text } from '../common'
+import { Button, FormField, Text } from '../common'
 import { useUpdateProfile } from '@/hooks/use-profile'
 import { useUser } from '@/hooks/use-user'
 import type { ProfileValues } from '@/hooks/use-profile'
@@ -98,7 +98,7 @@ const ProfileForm = () => {
         </Text>
       </div>
 
-      <Divider />
+      <hr className="border-border my-4" />
 
       <Text variant="subheading" size="large">
         Mailing address

@@ -125,35 +125,30 @@ const errorFrom = async (response: Response, fallback: string) => {
   return new Error(payload?.error ?? `${fallback} (${response.status})`)
 }
 
-type FavoriteVariables = { artistId: string; favorited: boolean }
-
 /**
- * Optimistic with rollback. The snapshot is the whole owner subtree because
- * `patchCachedPages` may have touched several entries.
+ * Optimistic-with-rollback over `patchCachedPages`, which is the same three
+ * handlers for every per-user column: snapshot the whole owner subtree (the
+ * patch may have touched several entries), apply the guess, restore on
+ * failure, re-apply the server's confirmed patch on success.
+ *
+ * Callers supply only what differs -- the request, and the patch to guess.
  */
-export const useToggleArtistFavorite = (ownerKey: string) => {
+const useArtistPatchMutation = <TVariables>(
+  ownerKey: string,
+  mutationFn: (variables: TVariables) => Promise<ArtistPatch>,
+  optimisticPatch: (variables: TVariables) => ArtistPatch
+) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ artistId, favorited }: FavoriteVariables) => {
-      const response = await fetch(
-        `/api/artists/${encodeURIComponent(artistId)}/favorite`,
-        { method: favorited ? 'PUT' : 'DELETE' }
-      )
-
-      if (!response.ok) {
-        throw await errorFrom(response, 'Could not save that favorite')
-      }
-
-      return (await response.json()) as ArtistPatch
-    },
-    onMutate: async ({ artistId, favorited }: FavoriteVariables) => {
+    mutationFn,
+    onMutate: async (variables: TVariables) => {
       await queryClient.cancelQueries({ queryKey: artistKeys.owner(ownerKey) })
       const previous = queryClient.getQueriesData<ArtistPage>({
         queryKey: artistKeys.owner(ownerKey)
       })
 
-      patchCachedPages(queryClient, ownerKey, { artistId, favorited })
+      patchCachedPages(queryClient, ownerKey, optimisticPatch(variables))
       return { previous }
     },
     onError: (_error, _variables, context) => {
@@ -165,13 +160,32 @@ export const useToggleArtistFavorite = (ownerKey: string) => {
   })
 }
 
+type FavoriteVariables = { artistId: string; favorited: boolean }
+
+export const useToggleArtistFavorite = (ownerKey: string) =>
+  useArtistPatchMutation(
+    ownerKey,
+    async ({ artistId, favorited }: FavoriteVariables) => {
+      const response = await fetch(
+        `/api/artists/${encodeURIComponent(artistId)}/favorite`,
+        { method: favorited ? 'PUT' : 'DELETE' }
+      )
+
+      if (!response.ok) {
+        throw await errorFrom(response, 'Could not save that favorite')
+      }
+
+      return (await response.json()) as ArtistPatch
+    },
+    ({ artistId, favorited }) => ({ artistId, favorited })
+  )
+
 type NoteVariables = { artistId: string; body: string }
 
-export const useSaveArtistNote = (ownerKey: string) => {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: async ({ artistId, body }: NoteVariables) => {
+export const useSaveArtistNote = (ownerKey: string) =>
+  useArtistPatchMutation(
+    ownerKey,
+    async ({ artistId, body }: NoteVariables) => {
       const response = await fetch(
         `/api/artists/${encodeURIComponent(artistId)}/note`,
         {
@@ -187,26 +201,7 @@ export const useSaveArtistNote = (ownerKey: string) => {
 
       return (await response.json()) as ArtistPatch
     },
-    onMutate: async ({ artistId, body }: NoteVariables) => {
-      await queryClient.cancelQueries({ queryKey: artistKeys.owner(ownerKey) })
-      const previous = queryClient.getQueriesData<ArtistPage>({
-        queryKey: artistKeys.owner(ownerKey)
-      })
-
-      // Mirrors the server's normalisation, so the optimistic value and the
-      // confirmed one are the same string.
-      const trimmed = body.trim()
-      patchCachedPages(queryClient, ownerKey, {
-        artistId,
-        notes: trimmed || null
-      })
-      return { previous }
-    },
-    onError: (_error, _variables, context) => {
-      context?.previous.forEach(([key, page]) =>
-        queryClient.setQueryData(key, page)
-      )
-    },
-    onSuccess: patch => patchCachedPages(queryClient, ownerKey, patch)
-  })
-}
+    // Mirrors the server's normalisation, so the optimistic value and the
+    // confirmed one are the same string.
+    ({ artistId, body }) => ({ artistId, notes: body.trim() || null })
+  )

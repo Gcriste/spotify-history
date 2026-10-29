@@ -11,14 +11,13 @@ import type { Cell } from './shared'
 import { countCell, defaultCell, ZERO_IS_REAL } from './fallbacks'
 import { DurationCell } from './duration'
 import { FavoriteCell } from './favorites'
-import { GenresCell } from './genres'
 import { GlobalRankCell } from './global-rank'
 import { ImageCell } from './image'
 import { MbidCell } from './mbid'
 import { NameCell } from './name'
 import { NoteCell } from './notes'
+import { pillsCell } from './pills'
 import { PlaysPerListenerCell } from './plays-per-listener'
-import { TopCountriesCell } from './top-countries'
 
 const columnHelper = createColumnHelper<ArtistRow>()
 
@@ -28,8 +27,8 @@ const CELL_RENDERERS: Record<string, (info: Cell) => ReactNode> = {
   notes: NoteCell,
   imageUrl: ImageCell,
   mbid: MbidCell,
-  genres: GenresCell,
-  topCountries: TopCountriesCell,
+  genres: pillsCell('genres', 'genreCount'),
+  topCountries: pillsCell('topCountries', 'countries'),
   avgDurationMs: DurationCell,
   playsPerListener: PlaysPerListenerCell,
   globalRank: GlobalRankCell
