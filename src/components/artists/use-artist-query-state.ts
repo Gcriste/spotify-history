@@ -13,7 +13,6 @@ type State = {
   sorting: SortingState
   pageIndex: number
   pageSize: number
-  /** What is in the box; `search` is what has been sent. */
   searchInput: string
   search: string
   sortNotice: string
@@ -39,13 +38,6 @@ const INITIAL: State = {
   mode: 'table'
 }
 
-/**
- * Every action that changes the ordering or the filter also zeroes `pageIndex`.
- * Keeping that here rather than at the call sites is the point of the reducer:
- * staying on page 7 through a re-sort shows an arbitrary slice of a
- * now-unrelated ordering, and it only takes one new caller forgetting the reset
- * to reintroduce that.
- */
 const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case 'typeSearch':
@@ -95,8 +87,6 @@ export const useArtistQueryState = (isSignedIn: boolean) => {
     mode
   } = state
 
-  // lodash is already a dependency. Debouncing keeps a fast typist from firing
-  // one query per keystroke.
   const commitSearch = useMemo(
     () =>
       debounce(

@@ -1,14 +1,7 @@
 import { useArtists } from '@/hooks/use-artists'
 import { DEFAULT_LIMIT } from '@/lib/artist-query'
 import type { ArtistQuery } from '@/lib/artist-query'
-import type { ArtistRow } from '@/lib/artists'
 
-const EMPTY_ROWS: ArtistRow[] = []
-
-/**
- * The query plus the arithmetic that turns an offset into "showing 51-100 of
- * 10,012", so the grid never computes a row number itself.
- */
 export const useArtistPage = (
   ownerKey: string,
   query: ArtistQuery,
@@ -26,7 +19,7 @@ export const useArtistPage = (
   const firstRow = pageIndex * pageSize + 1
 
   return {
-    rows: data?.rows ?? EMPTY_ROWS,
+    rows: data?.rows ?? [],
     total,
     totalPages: Math.ceil(total / pageSize),
     firstRow,
