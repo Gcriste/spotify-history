@@ -1,6 +1,7 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
+import { errorFrom } from '@/lib/api'
 import type { Highlight, HighlightsPayload } from '@/lib/highlights'
 
 /** `import type` is erased, so the `server-only` guard is never tripped. */
@@ -16,7 +17,7 @@ export const useHighlights = () =>
       const response = await fetch('/api/highlights')
 
       if (!response.ok) {
-        throw new Error(`Could not load highlights (${response.status})`)
+        throw await errorFrom(response, 'Could not load highlights')
       }
 
       return response.json()

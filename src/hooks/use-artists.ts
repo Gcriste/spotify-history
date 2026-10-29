@@ -14,6 +14,7 @@ import {
 } from '@/lib/artist-query'
 import type { ArtistQuery } from '@/lib/artist-query'
 import type { ArtistPage, ArtistPatch } from '@/lib/artists'
+import { errorFrom } from '@/lib/api'
 import { useUser } from './use-user'
 
 export type { ArtistPage, ArtistPatch }
@@ -55,7 +56,7 @@ export const useArtists = ({
       const response = await fetch(`/api/artists?${query}`)
 
       if (!response.ok) {
-        throw new Error(`Could not load artists (${response.status})`)
+        throw await errorFrom(response, 'Could not load artists')
       }
 
       return response.json()
@@ -96,21 +97,9 @@ const invalidateReorderedPages = (
     queryKey: artistKeys.owner(ownerKey),
     predicate: ({ state }) => {
       const page = state.data as ArtistPage | undefined
-      console.log('page', {
-        page,
-        patch,
-        isTrue: page !== undefined && page.sort in patch
-      })
       return page !== undefined && page.sort in patch
     }
   })
-
-const errorFrom = async (response: Response, fallback: string) => {
-  const payload = (await response.json().catch(() => null)) as {
-    error?: string
-  } | null
-  return new Error(payload?.error ?? `${fallback} (${response.status})`)
-}
 
 const useArtistPatchMutation = <TVariables>(
   mutationFn: (variables: TVariables) => Promise<ArtistPatch>,
@@ -167,7 +156,7 @@ export const useSaveArtistNote = () =>
   useArtistPatchMutation(
     async ({ artistId, body }: NoteVariables) => {
       const response = await fetch(
-        `/api/artists/${encodeURIComponent(artistId)}/ote`,
+        `/api/artists/${encodeURIComponent(artistId)}/note`,
         {
           method: 'PUT',
           headers: { 'content-type': 'application/json' },

@@ -45,7 +45,7 @@ const HighlightTile = ({ highlight }: { highlight: Highlight }) => (
 const HeroStats = () => {
   const { data, isLoading, error } = useHighlights()
 
-  if (error) {
+  if (error && !data) {
     return <Text variant="error">{error.message}</Text>
   }
 

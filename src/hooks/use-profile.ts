@@ -29,5 +29,6 @@ export const useUpdateProfile = () =>
       if (error) {
         throw new Error(error.message ?? 'Could not save your profile.')
       }
-    }
+    },
+    meta: { errorToast: false }
   })

@@ -78,7 +78,7 @@ const ArtistsView = () => {
     []
   )
 
-  if (error) {
+  if (error && !page) {
     return <Text variant="error">{error.message}</Text>
   }
 

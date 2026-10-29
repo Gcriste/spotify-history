@@ -1,6 +1,7 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { errorFrom } from '@/lib/api'
 import { useUser } from './use-user'
 
 export type ColumnConfigResponse = {
@@ -31,9 +32,7 @@ export const useColumnConfig = () => {
       const response = await fetch('/api/table-preferences')
 
       if (!response.ok) {
-        throw new Error(
-          `Could not load your column layout (${response.status})`
-        )
+        throw await errorFrom(response, 'Could not load your column layout')
       }
 
       return response.json()
@@ -59,17 +58,13 @@ export const useSaveColumnConfig = () => {
         body: JSON.stringify({ columns })
       })
 
-      const payload = await response.json().catch(() => null)
-
       if (!response.ok) {
-        throw new Error(
-          (payload as { error?: string } | null)?.error ??
-            `Could not save your column layout (${response.status})`
-        )
+        throw await errorFrom(response, 'Could not save your column layout')
       }
 
-      return payload as ColumnConfigResponse
+      return (await response.json()) as ColumnConfigResponse
     },
+    meta: { errorToast: false },
     onSuccess: response => {
       queryClient.setQueryData(tablePreferenceKeys.byOwner(ownerKey), response)
     }

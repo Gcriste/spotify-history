@@ -43,11 +43,22 @@ const config: Config = {
           '100%': {
             backgroundPosition: '700px 0'
           }
+        },
+        'toast-in': {
+          '0%': {
+            opacity: '0',
+            transform: 'translateY(0.5rem)'
+          },
+          '100%': {
+            opacity: '1',
+            transform: 'translateY(0)'
+          }
         }
       },
       animation: {
         flicker: 'flicker 3s linear infinite',
-        shimmer: 'shimmer 1.3s linear infinite'
+        shimmer: 'shimmer 1.3s linear infinite',
+        'toast-in': 'toast-in 150ms ease-out'
       }
     }
   },
