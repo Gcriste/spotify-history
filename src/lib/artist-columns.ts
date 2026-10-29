@@ -276,6 +276,11 @@ export const NUMERIC_COLUMN_IDS = new Set<string>(
   ).map(entry => entry.id)
 )
 
+/** Catalog label by id, for the surfaces that name a column outside the grid. */
+export const ARTIST_COLUMN_LABELS = new Map<string, string>(
+  ARTIST_COLUMN_CATALOG.map(entry => [entry.id as string, entry.label])
+)
+
 export const SIGNED_IN_ONLY_COLUMN_IDS = new Set<string>(
   ARTIST_COLUMN_CATALOG.filter(
     entry => 'signedInOnly' in entry && entry.signedInOnly

@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import type { Cell } from './shared'
 import { stopKeyPropagation, stopPropagation } from './shared'
 import { FaRegStar, FaStar } from 'react-icons/fa'
-import { useArtistTableContext } from '../context'
+import { useArtistTableContext } from '../../context'
 import { useToggleArtistFavorite } from '@/hooks/use-artists'
 
 export const FavoriteCell = (info: Cell) => {

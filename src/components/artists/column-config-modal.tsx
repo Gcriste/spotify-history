@@ -25,6 +25,7 @@ import type { DragEndEvent } from '@dnd-kit/core'
 import { Button, Modal, Text } from '@/components/common'
 import {
   ARTIST_COLUMN_CATALOG,
+  ARTIST_COLUMN_LABELS as LABELS,
   COLUMN_GROUPS,
   DEFAULT_ARTIST_COLUMN_PREFS,
   LOCKED_COLUMN_ID
@@ -32,9 +33,6 @@ import {
 import { reorderVisible } from '@/lib/table-preferences-query'
 import type { ColumnPref } from '@/lib/table-preferences-query'
 
-const LABELS = new Map(
-  ARTIST_COLUMN_CATALOG.map(e => [e.id as string, e.label])
-)
 const GROUPS = new Map(
   ARTIST_COLUMN_CATALOG.map(e => [e.id as string, e.group as string])
 )

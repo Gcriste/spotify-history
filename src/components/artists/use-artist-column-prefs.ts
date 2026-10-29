@@ -40,6 +40,21 @@ export const useArtistColumnPrefs = ({
   const columns = prefs.data?.columns ?? DEFAULT_ARTIST_COLUMN_PREFS
 
   const columnOrder = useMemo(() => columns.map(pref => pref.id), [columns])
+
+  /**
+   * The one answer to "which columns are on screen" for the surfaces outside the
+   * grid -- the header count and the chart's measure list. Equal by construction
+   * to `table.getVisibleLeafColumns()`: `mergeColumnConfig` is total over the
+   * catalog, so every column def has an explicit entry here.
+   */
+  const visibleColumnIds = useMemo(
+    () =>
+      columns
+        .filter(pref => pref.visible && !hiddenColumnIds.has(pref.id))
+        .map(pref => pref.id),
+    [columns, hiddenColumnIds]
+  )
+
   const columnVisibility = useMemo(
     () =>
       Object.fromEntries(
@@ -89,6 +104,7 @@ export const useArtistColumnPrefs = ({
     columns,
     columnOrder,
     columnVisibility,
+    visibleColumnIds,
     hiddenColumnIds,
     isPending: prefs.isPending,
     configOpen,

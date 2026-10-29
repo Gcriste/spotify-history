@@ -3,7 +3,6 @@ import { DEFAULT_LIMIT } from '@/lib/artist-query'
 import type { ArtistQuery } from '@/lib/artist-query'
 import type { ArtistRow } from '@/lib/artists'
 
-const PAGE_SIZE = DEFAULT_LIMIT
 const EMPTY_ROWS: ArtistRow[] = []
 
 /**
@@ -22,13 +21,14 @@ export const useArtistPage = (
   )
 
   const total = data?.total ?? 0
-  const pageIndex = (query.offset ?? 0) / PAGE_SIZE
-  const firstRow = pageIndex * PAGE_SIZE + 1
+  const pageSize = query.limit ?? DEFAULT_LIMIT
+  const pageIndex = (query.offset ?? 0) / pageSize
+  const firstRow = pageIndex * pageSize + 1
 
   return {
     rows: data?.rows ?? EMPTY_ROWS,
     total,
-    totalPages: Math.ceil(total / PAGE_SIZE),
+    totalPages: Math.ceil(total / pageSize),
     firstRow,
     lastRow: Math.min(firstRow + (data?.rows.length ?? 0) - 1, total),
     isLoading,

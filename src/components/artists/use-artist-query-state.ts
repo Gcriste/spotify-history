@@ -7,6 +7,8 @@ import { SIGNED_IN_ONLY_COLUMN_IDS } from '@/lib/artist-columns'
 
 const DEFAULT_SORTING: SortingState = [{ id: DEFAULT_SORT, desc: true }]
 
+export type Mode = 'table' | 'chart'
+
 type State = {
   sorting: SortingState
   pageIndex: number
@@ -15,6 +17,7 @@ type State = {
   searchInput: string
   search: string
   sortNotice: string
+  mode: Mode
 }
 
 type Action =
@@ -24,6 +27,7 @@ type Action =
   | { type: 'page'; index: number }
   | { type: 'pageSize'; pageSize: number }
   | { type: 'resetSort'; notice: string }
+  | { type: 'mode'; value: Mode }
 
 const INITIAL: State = {
   sorting: DEFAULT_SORTING,
@@ -31,7 +35,8 @@ const INITIAL: State = {
   pageSize: DEFAULT_LIMIT,
   searchInput: '',
   search: '',
-  sortNotice: ''
+  sortNotice: '',
+  mode: 'table'
 }
 
 /**
@@ -60,7 +65,9 @@ const reducer = (state: State, action: Action): State => {
     case 'page':
       return { ...state, pageIndex: action.index }
     case 'pageSize':
-      return { ...state, pageSize: action.pageSize }
+      // The index is a multiple of the size, so changing the size silently
+      // relocates it -- at 10 -> 100 on page 300 it lands past the last page.
+      return { ...state, pageSize: action.pageSize, pageIndex: 0 }
     case 'resetSort':
       return {
         ...state,
@@ -68,13 +75,25 @@ const reducer = (state: State, action: Action): State => {
         pageIndex: 0,
         sortNotice: action.notice
       }
+    case 'mode':
+      return {
+        ...state,
+        mode: action.value
+      }
   }
 }
 
 export const useArtistQueryState = (isSignedIn: boolean) => {
   const [state, dispatch] = useReducer(reducer, INITIAL)
-  const { sorting, pageIndex, pageSize, searchInput, search, sortNotice } =
-    state
+  const {
+    sorting,
+    pageIndex,
+    pageSize,
+    searchInput,
+    search,
+    sortNotice,
+    mode
+  } = state
 
   // lodash is already a dependency. Debouncing keeps a fast typist from firing
   // one query per keystroke.
@@ -116,6 +135,11 @@ export const useArtistQueryState = (isSignedIn: boolean) => {
     []
   )
 
+  const handleModeChange = useCallback(
+    (mode: Mode) => dispatch({ type: 'mode', value: mode }),
+    []
+  )
+
   const activeSort = sorting[0]
   const sortIsSignedInOnly = SIGNED_IN_ONLY_COLUMN_IDS.has(activeSort?.id ?? '')
 
@@ -150,10 +174,12 @@ export const useArtistQueryState = (isSignedIn: boolean) => {
     sortNotice,
     activeSortId: activeSort?.id,
     sortedByFavorite: activeSort?.id === 'favorited',
+    mode,
     handleSearchChange,
     handleSortingChange,
     handlePageChange,
     handlePageSizeChange,
-    resetSort
+    resetSort,
+    handleModeChange
   }
 }

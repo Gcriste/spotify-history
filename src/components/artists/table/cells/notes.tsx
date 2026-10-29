@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { stopKeyPropagation, stopPropagation } from './shared'
 import type { Cell } from './shared'
-import { useArtistTableContext } from '../context'
+import { useArtistTableContext } from '../../context'
 import { useSaveArtistNote } from '@/hooks/use-artists'
 import { NOTE_MAX_LENGTH } from '@/lib/artist-query'
 
