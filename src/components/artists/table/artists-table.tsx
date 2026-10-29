@@ -11,8 +11,8 @@ import { Text } from '@/components/common'
 import { LOCKED_COLUMN_ID, NUMERIC_COLUMN_IDS } from '@/lib/artist-columns'
 import type { ArtistRow } from '@/lib/artists'
 import { COLUMNS } from './cells/columns'
-import { SHIMMER_CLASS } from '../skeleton'
 import { ArtistTableHeader } from './table-header'
+import Skeleton from '@/components/common/skeleton'
 
 /**
  * Opaque, not `bg-primary/10`: a translucent sticky cell lets the columns it
@@ -159,7 +159,7 @@ const ArtistsTable = ({
                     key={column.id}
                     className="border-b border-border-subtle px-3 py-2"
                   >
-                    <div className={SHIMMER_CLASS} />
+                    <Skeleton />
                   </td>
                 ))}
               </tr>

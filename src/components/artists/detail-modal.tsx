@@ -1,7 +1,7 @@
 import { Modal } from '@/components/common'
 import { ARTIST_COLUMN_CATALOG } from '@/lib/artist-columns'
 import type { ArtistRow } from '@/lib/artists'
-import { formatValue } from './format'
+import { formatValue } from './formatters'
 
 type ArtistDetailModalProps = {
   artist: ArtistRow

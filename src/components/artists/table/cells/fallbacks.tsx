@@ -1,5 +1,5 @@
 import type { Cell } from './shared'
-import { formatValue } from '../../format'
+import { formatValue } from '../../formatters'
 
 /**
  * A measured zero, not a missing figure: every artist was checked against all

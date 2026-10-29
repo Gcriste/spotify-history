@@ -1,5 +1,5 @@
 import type { Cell } from './shared'
-import { formatMeasure } from '../../format'
+import { formatMeasure } from '../../formatters'
 
 export const PlaysPerListenerCell = (info: Cell) =>
   formatMeasure('playsPerListener', info.row.original.playsPerListener)

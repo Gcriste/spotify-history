@@ -3,9 +3,9 @@
 import { useCallback, useMemo } from 'react'
 import { Button, Text } from '@/components/common'
 import type { ArtistRow } from '@/lib/artists'
-import { formatMeasure } from '../format'
-import { SHIMMER_CLASS } from '../skeleton'
+import { formatMeasure } from '../formatters'
 import type { ChartMeasure } from './use-chart-measure'
+import Skeleton from '@/components/common/skeleton'
 
 /** Rank, artist, bar track, value. Shared by the header and every row. */
 const ROW_GRID =
@@ -184,10 +184,10 @@ const ArtistsChart = ({
                 key={index}
                 className={`${ROW_GRID} border-b border-border-subtle px-3 py-1.5`}
               >
-                <div className={SHIMMER_CLASS} />
-                <div className={SHIMMER_CLASS} />
-                <div className={SHIMMER_CLASS} />
-                <div className={SHIMMER_CLASS} />
+                <Skeleton />
+                <Skeleton />
+                <Skeleton />
+                <Skeleton />
               </div>
             ))}
 
