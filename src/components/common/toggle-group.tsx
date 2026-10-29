@@ -81,15 +81,7 @@ const ToggleGroup = <T,>({
   const trackWidth = fullWidth ? 'flex w-full' : 'inline-flex'
   const segmentWidth = fullWidth ? 'flex-1' : 'shrink-0'
 
-  // `border-l` per segment rather than `divide-x` on the track: `divide-x` wins
-  // on specificity, so a checked segment could never recolor the hairline inside
-  // its own fill. `ring-inset` because the track's `overflow-hidden` clips an
-  // outset one.
-  const segmentBase = `inline-flex cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap border-l border-border-strong font-medium transition duration-200 first:border-l-0 focus:outline-none data-[focus]:ring-2 data-[focus]:ring-inset data-[focus]:ring-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 ${segmentWidth} ${sizeStyles[size]}`
-
   return (
-    // `overflow-hidden` clips the end segments' fill to the corners; it also
-    // drops an inline box's baseline to its bottom edge, which `align-middle` undoes.
     <RadioGroup
       value={selectedId}
       onChange={handleChange}
@@ -97,17 +89,13 @@ const ToggleGroup = <T,>({
       aria-label={ariaLabel}
       className={`overflow-hidden rounded border border-border-strong bg-surface align-middle ${trackWidth} ${className}`}
     >
-      {/* Arrow keys, wrap-around, roving tabindex and skipping disabled segments
-          all come from RadioGroup. The checked styles are picked here rather than
-          with `data-[checked]:`, which would race `data-[hover]:` in the cascade.
-          Dark text on the bright fill: white on `primary` is only 2.6:1. */}
       {visibleConfigs.map(config => (
         <Radio
           key={config.id}
           value={config.id}
           disabled={config.disabled}
           aria-label={config.text ?? config.id}
-          className={`${segmentBase} ${
+          className={`inline-flex cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap border-l border-border-strong font-medium transition duration-200 first:border-l-0 focus:outline-none data-[focus]:ring-2 data-[focus]:ring-inset data-[focus]:ring-primary data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 ${segmentWidth} ${sizeStyles[size]} ${
             config.id === selectedId
               ? 'border-primary bg-primary text-background data-[hover]:bg-accent'
               : 'text-muted data-[hover]:bg-surface-hover data-[hover]:text-foreground'

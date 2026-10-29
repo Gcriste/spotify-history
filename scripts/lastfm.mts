@@ -85,7 +85,7 @@ export const lastfm = async <T extends object>(
 
     try {
       const response = await fetch(`${API_ROOT}?${query}`, {
-        headers: { 'User-Agent': 'spotify-history/0.1 (local data ingest)' }
+        headers: { 'User-Agent': 'starchart/0.1 (local data ingest)' }
       })
 
       if (response.status === 429 || response.status >= 500) {

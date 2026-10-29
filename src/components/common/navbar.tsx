@@ -52,7 +52,7 @@ const Navbar = () => {
           href="/"
           className="text-2xl font-bold hover:text-accent transition duration-200"
         >
-          Spotify History
+          StarChart
         </Link>
 
         {/* Primary Navigation */}

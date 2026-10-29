@@ -100,33 +100,19 @@ const ArtistsTable = ({
     columns: COLUMNS,
     state: { sorting, columnOrder, columnVisibility },
     onSortingChange,
-    // The default row id is a positional index that resets every page, so row
-    // 3 of page 1 and row 3 of page 2 would share a React key.
     getRowId: row => row.artistId,
-    // The grid holds one page; Postgres does the sorting, filtering and
-    // paging. Without these it would rank 50 rows and present that as the
-    // top of 10,012.
     manualSorting: true,
     manualFiltering: true,
     manualPagination: true,
-    // A third click would otherwise clear sorting entirely, snapping the grid
-    // back to the server default with no header indicator explaining why.
     enableSortingRemoval: false,
     rowCount: page.total,
     getCoreRowModel: getCoreRowModel()
   })
 
-  // The renderer asking itself how many `<th>`s it emitted. Routing this
-  // through a prop would add a way for the two to disagree and ragged the table.
   const visibleColumns = table.getVisibleLeafColumns()
 
   return (
-    // The sticky first column paints `bg-surface`, so the rows it sits over
-    // have to share that ground rather than the page's.
     <div className="w-full overflow-x-auto rounded border border-border bg-surface">
-      {/* `role="grid"` rather than the implicit `table`, so the rows may carry
-        `aria-selected`. `border-separate` because collapsed borders belong to
-        the table, so a sticky cell's border vanishes when it detaches. */}
       <table
         role="grid"
         className="w-full border-separate border-spacing-0 text-left"

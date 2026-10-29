@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useMemo } from 'react'
-import { Button, Text } from '@/components/common'
+import { Text } from '@/components/common'
 import { ARTIST_COLUMN_LABELS } from '@/lib/artist-columns'
 import type { ArtistPage, ArtistRow } from '@/lib/artists'
 import { formatMeasure } from '../formatters'
@@ -80,7 +80,6 @@ type ArtistsChartProps = {
   isPlaceholderData: boolean
   selectedArtistId: string | undefined
   onSelect: (artist: ArtistRow) => void
-  onConfigureColumns: () => void
 }
 
 const ArtistsChart = ({
@@ -88,19 +87,11 @@ const ArtistsChart = ({
   measures,
   isPlaceholderData,
   selectedArtistId,
-  onSelect,
-  onConfigureColumns
+  onSelect
 }: ArtistsChartProps) => {
-  // Off `page.sort`, not the live selection: while `keepPreviousData` holds the
-  // last page the dropdown may already point elsewhere, and drawing one sort's
-  // rows under another's labels is the bug this replaced.
   const measure =
     measures.find(entry => entry.id === page.sort) ?? measures[0] ?? null
 
-  /**
-   * A pass, not `rows[0]`: under `direction: 'asc'` the largest value is the
-   * last row, and the sparse columns put nulls anywhere.
-   */
   const max = useMemo(() => {
     if (!measure) return 0
     let highest = 0
@@ -111,24 +102,6 @@ const ArtistsChart = ({
     return highest
   }, [measure, page.rows])
 
-  if (!measure) {
-    return (
-      <div className="flex w-full flex-col items-center gap-3 rounded border border-border bg-surface px-3 py-10">
-        <Text variant="caption">
-          Pick a numeric column to chart — none are showing right now.
-        </Text>
-        <Button variant="outline" size="small" onClick={onConfigureColumns}>
-          Edit columns
-        </Button>
-      </div>
-    )
-  }
-
-  /**
-   * The ordering is the server's, not the measure's, whenever the grid was
-   * sorted by a column that cannot be drawn. Saying so beats quietly re-sorting
-   * the user's data because they clicked a view toggle.
-   */
   const orderedBy = ARTIST_COLUMN_LABELS.get(page.sort)
   const scale =
     max > 0

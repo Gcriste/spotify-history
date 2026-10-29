@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import type { OnChangeFn, SortingState } from '@tanstack/react-table'
 import {
+  ARTIST_COLUMN_IDS,
   ARTIST_COLUMN_LABELS,
   NUMERIC_COLUMN_IDS,
   SORTABLE_COLUMN_IDS
@@ -19,22 +20,17 @@ const RANK_COLUMN_IDS = new Set([
 ])
 
 type Options = {
-  visibleColumnIds: string[]
   sortId: string
   onSortingChange: OnChangeFn<SortingState>
 }
 
-export const useChartMeasure = ({
-  visibleColumnIds,
-  sortId,
-  onSortingChange
-}: Options) => {
+export const useChartMeasure = ({ sortId, onSortingChange }: Options) => {
   const measures = useMemo(
     () =>
-      visibleColumnIds
-        .filter(id => NUMERIC_COLUMN_IDS.has(id) && SORTABLE_COLUMN_IDS.has(id))
-        .map(id => ({ id, label: ARTIST_COLUMN_LABELS.get(id) ?? id })),
-    [visibleColumnIds]
+      ARTIST_COLUMN_IDS.filter(
+        id => NUMERIC_COLUMN_IDS.has(id) && SORTABLE_COLUMN_IDS.has(id)
+      ).map(id => ({ id, label: ARTIST_COLUMN_LABELS.get(id) ?? id })),
+    []
   )
 
   const measure = useMemo(

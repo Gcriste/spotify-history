@@ -16,8 +16,9 @@ const geistMono = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'Spotify History',
-  description: 'Spotify listening history application'
+  title: 'StarChart',
+  description:
+    'Navigate the Last.fm global, country and genre charts: artist reach, popularity and catalog depth.'
 }
 
 export default function RootLayout({

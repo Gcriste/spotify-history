@@ -66,7 +66,6 @@ const ArtistsView = () => {
   const { data: page, isLoading, isPlaceholderData, error } = useArtists(query)
 
   const { measures, measure, handleMeasureChange } = useChartMeasure({
-    visibleColumnIds: prefs.visibleColumnIds,
     sortId: query.sort,
     onSortingChange: handleSortingChange
   })
@@ -110,6 +109,16 @@ const ArtistsView = () => {
                 className="w-40"
               />
             )}
+
+            {mode === 'Table' && (
+              <Button variant="outline" size="small" onClick={prefs.handleOpen}>
+                <span className="inline-flex items-center gap-2">
+                  <FaColumns aria-hidden />
+                  Edit Columns ({prefs.visibleColumnIds.length})
+                </span>
+              </Button>
+            )}
+
             <ToggleGroup
               options={MODES}
               value={mode}
@@ -118,12 +127,6 @@ const ArtistsView = () => {
               size="small"
               ariaLabel="Artists view"
             />
-            <Button variant="outline" size="small" onClick={prefs.handleOpen}>
-              <span className="inline-flex items-center gap-2">
-                <FaColumns aria-hidden />
-                Edit Columns ({prefs.visibleColumnIds.length})
-              </span>
-            </Button>
           </div>
         </Flex>
 
@@ -151,7 +154,6 @@ const ArtistsView = () => {
             isPlaceholderData={isPlaceholderData}
             selectedArtistId={selectedArtist?.artistId}
             onSelect={handleChartSelect}
-            onConfigureColumns={prefs.handleOpen}
           />
         )}
 
