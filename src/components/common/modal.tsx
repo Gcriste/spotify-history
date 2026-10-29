@@ -9,21 +9,6 @@ import {
 import { FaTimes } from 'react-icons/fa'
 import type { ReactNode } from 'react'
 
-// Module scope: plain strings, so no new prop identity on each render.
-const BACKDROP_CLASS = 'fixed inset-0 bg-black/70'
-const VIEWPORT_CLASS =
-  'fixed inset-0 flex items-center justify-center overflow-y-auto p-4'
-// `flex-col` + a capped height is what lets Body scroll on its own while
-// Title and Footer stay pinned. Don't let a caller's className undo it.
-const PANEL_CLASS =
-  'relative flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-md bg-surface shadow-lg ring-1 ring-white/10 focus:outline-none'
-const CLOSE_BUTTON_CLASS =
-  'absolute right-3 top-3 rounded p-1 text-muted transition duration-200 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
-// `pr-12` keeps the heading clear of the close button.
-const TITLE_CLASS = 'px-5 pb-3 pr-12 pt-5 text-lg font-semibold text-foreground'
-const BODY_CLASS = 'flex-1 overflow-y-auto px-5 py-4 text-body'
-const FOOTER_CLASS = 'flex justify-end gap-2 border-t border-border px-5 py-4'
-
 const panelSizeStyles = {
   small: 'max-w-sm',
   medium: 'max-w-lg',
@@ -70,18 +55,21 @@ const Modal = ({
       aria-label={ariaLabel}
       className="relative z-50"
     >
-      <DialogBackdrop className={BACKDROP_CLASS} />
+      <DialogBackdrop className="fixed inset-0 bg-black/70" />
 
-      <div className={VIEWPORT_CLASS}>
+      <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-4">
+        {/* `flex-col` + a capped height is what lets Body scroll on its own
+          while Title and Footer stay pinned. Don't let a caller's className
+          undo it. */}
         <DialogPanel
-          className={`${PANEL_CLASS} ${panelSizeStyles[size]} ${className}`}
+          className={`relative flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-md bg-surface shadow-lg ring-1 ring-white/10 focus:outline-none ${panelSizeStyles[size]} ${className}`}
         >
           {showCloseButton && (
             <button
               type="button"
               onClick={onClose}
               aria-label="Close dialog"
-              className={CLOSE_BUTTON_CLASS}
+              className="absolute right-3 top-3 rounded p-1 text-muted transition duration-200 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               <FaTimes className="h-4 w-4" aria-hidden />
             </button>
@@ -94,21 +82,34 @@ const Modal = ({
 }
 
 // DialogTitle renders an <h2> and registers its id as the dialog's
-// aria-labelledby. Styling it directly keeps both.
+// aria-labelledby. Styling it directly keeps both. `pr-12` keeps the heading
+// clear of the close button.
 const ModalTitle = ({ children, className = '' }: ModalSectionProps) => {
   return (
-    <DialogTitle className={`${TITLE_CLASS} ${className}`}>
+    <DialogTitle
+      className={`px-5 pb-3 pr-12 pt-5 text-lg font-semibold text-foreground ${className}`}
+    >
       {children}
     </DialogTitle>
   )
 }
 
 const ModalBody = ({ children, className = '' }: ModalSectionProps) => {
-  return <div className={`${BODY_CLASS} ${className}`}>{children}</div>
+  return (
+    <div className={`flex-1 overflow-y-auto px-5 py-4 text-body ${className}`}>
+      {children}
+    </div>
+  )
 }
 
 const ModalFooter = ({ children, className = '' }: ModalSectionProps) => {
-  return <div className={`${FOOTER_CLASS} ${className}`}>{children}</div>
+  return (
+    <div
+      className={`flex justify-end gap-2 border-t border-border px-5 py-4 ${className}`}
+    >
+      {children}
+    </div>
+  )
 }
 
 Modal.Title = ModalTitle

@@ -1,16 +1,19 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { SORT_FIELDS } from '@/lib/artist-columns'
 import {
   DEFAULT_DIRECTION,
   DEFAULT_LIMIT,
-  DEFAULT_SORT,
+  DEFAULT_SORT
+} from '@/lib/artist-query'
+import { getOwnerKey } from '@/lib/owner'
+import {
   DIRECTIONS,
   MAX_LIMIT,
   MAX_SEARCH_LENGTH,
-  SORT_FIELDS
-} from '@/lib/artist-query'
-import { getOwnerKey } from '@/lib/owner'
-import { clampParam, parseEnum } from '@/lib/params'
+  clampParam,
+  parseEnum
+} from '@/lib/params'
 import { selectTopArtists } from '@/lib/artists'
 
 /**

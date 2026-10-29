@@ -1,10 +1,9 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ColumnPref, TableKey } from '@/lib/table-preferences-query'
+import type { ColumnPref } from '@/lib/table-preferences-query'
 
 export type ColumnConfigResponse = {
-  tableKey: TableKey
   columns: ColumnPref[]
   saved: boolean
   /** False when signed out: the modal offers "Apply" instead of "Save". */
@@ -15,25 +14,18 @@ const tablePreferenceKeys = {
   all: ['table-preferences'] as const,
   // Keyed by owner so signing in/out refetches, and one user's layout is never
   // served to whoever signs in next in the same tab.
-  byTable: (ownerKey: string, tableKey: TableKey) =>
-    [...tablePreferenceKeys.all, ownerKey, tableKey] as const
+  byOwner: (ownerKey: string) => [...tablePreferenceKeys.all, ownerKey] as const
 }
 
 /**
  * This cache entry is the single source of truth for the applied layout.
  * "Apply" writes the cache; "Save" writes the cache and the database.
  */
-export const useColumnConfig = (
-  ownerKey: string,
-  tableKey: TableKey,
-  enabled = true
-) =>
+export const useColumnConfig = (ownerKey: string, enabled = true) =>
   useQuery({
-    queryKey: tablePreferenceKeys.byTable(ownerKey, tableKey),
+    queryKey: tablePreferenceKeys.byOwner(ownerKey),
     queryFn: async (): Promise<ColumnConfigResponse> => {
-      const response = await fetch(
-        `/api/table-preferences?table=${encodeURIComponent(tableKey)}`
-      )
+      const response = await fetch('/api/table-preferences')
 
       if (!response.ok) {
         throw new Error(
@@ -51,21 +43,18 @@ export const useColumnConfig = (
     retry: false
   })
 
-export const useSaveColumnConfig = (ownerKey: string, tableKey: TableKey) => {
+export const useSaveColumnConfig = (ownerKey: string) => {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: async (
       columns: ColumnPref[]
     ): Promise<ColumnConfigResponse> => {
-      const response = await fetch(
-        `/api/table-preferences?table=${encodeURIComponent(tableKey)}`,
-        {
-          method: 'PUT',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ columns })
-        }
-      )
+      const response = await fetch('/api/table-preferences', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ columns })
+      })
 
       const payload = await response.json().catch(() => null)
 
@@ -79,24 +68,21 @@ export const useSaveColumnConfig = (ownerKey: string, tableKey: TableKey) => {
       return payload as ColumnConfigResponse
     },
     onSuccess: response => {
-      queryClient.setQueryData(
-        tablePreferenceKeys.byTable(ownerKey, tableKey),
-        response
-      )
+      queryClient.setQueryData(tablePreferenceKeys.byOwner(ownerKey), response)
     }
   })
 }
 
-export const useApplyColumnConfig = (ownerKey: string, tableKey: TableKey) => {
+export const useApplyColumnConfig = (ownerKey: string) => {
   const queryClient = useQueryClient()
 
   return (columns: ColumnPref[]) => {
     queryClient.setQueryData<ColumnConfigResponse>(
-      tablePreferenceKeys.byTable(ownerKey, tableKey),
+      tablePreferenceKeys.byOwner(ownerKey),
       previous =>
         previous
           ? { ...previous, columns }
-          : { tableKey, columns, saved: false, canSave: false }
+          : { columns, saved: false, canSave: false }
     )
   }
 }

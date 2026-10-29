@@ -1,41 +1,24 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { CATALOGS } from '@/lib/artist-columns'
+import { mergeColumnConfig } from '@/lib/artist-columns'
 import { getOwnerKey } from '@/lib/owner'
-import { parseEnum } from '@/lib/params'
-import {
-  DEFAULT_TABLE_KEY,
-  TABLE_KEYS,
-  mergeColumnConfig,
-  parseColumnPrefs
-} from '@/lib/table-preferences-query'
+import { parseColumnPrefs } from '@/lib/table-preferences-query'
 import { selectColumnConfig, upsertColumnConfig } from '@/lib/table-preferences'
-import type { TableKey } from '@/lib/table-preferences-query'
 
 export const dynamic = 'force-dynamic'
-
-const tableKeyOf = (request: NextRequest): TableKey =>
-  parseEnum(
-    request.nextUrl.searchParams.get('table'),
-    TABLE_KEYS,
-    DEFAULT_TABLE_KEY
-  )
 
 /**
  * Signed out gets 200 with defaults, not 401: `/` is public and the grid works
  * fine without an account. `canSave` tells the UI whether to offer Save or
  * Apply. Middleware covers only `/profile`, so this calls `getOwnerKey` itself.
  */
-export async function GET(request: NextRequest) {
-  const tableKey = tableKeyOf(request)
-
+export async function GET() {
   try {
     const ownerKey = await getOwnerKey()
-    const saved = ownerKey ? await selectColumnConfig(ownerKey, tableKey) : null
+    const saved = ownerKey ? await selectColumnConfig(ownerKey) : null
 
     return NextResponse.json({
-      tableKey,
-      columns: mergeColumnConfig(saved, CATALOGS[tableKey]),
+      columns: mergeColumnConfig(saved),
       saved: saved !== null,
       canSave: ownerKey !== ''
     })
@@ -49,8 +32,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const tableKey = tableKeyOf(request)
-
   // From the session only -- there is no userId in the body to forge.
   const ownerKey = await getOwnerKey()
   if (!ownerKey) {
@@ -86,11 +67,11 @@ export async function PUT(request: NextRequest) {
   }
 
   // Merged before storing so the row is always catalog-complete.
-  const columns = mergeColumnConfig(parsed, CATALOGS[tableKey])
+  const columns = mergeColumnConfig(parsed)
 
   try {
-    await upsertColumnConfig(ownerKey, tableKey, columns)
-    return NextResponse.json({ tableKey, columns, saved: true, canSave: true })
+    await upsertColumnConfig(ownerKey, columns)
+    return NextResponse.json({ columns, saved: true, canSave: true })
   } catch (error) {
     console.error('PUT /api/table-preferences failed', error)
     return NextResponse.json(

@@ -14,16 +14,6 @@ import { COLUMNS } from './cells/columns'
 import { ArtistTableHeader } from './table-header'
 import Skeleton from '@/components/common/skeleton'
 
-/**
- * Opaque, not `bg-primary/10`: a translucent sticky cell lets the columns it
- * covers show straight through. `surface-selected` is what `primary` at 10%
- * renders as over `surface`.
- */
-const stickyCellClass = (selected: boolean) =>
-  `sticky left-0 z-10 border-r border-border ${
-    selected ? 'bg-surface-selected' : 'bg-surface group-hover:bg-surface-hover'
-  }`
-
 type ArtistTableRowProps = {
   row: Row<ArtistRow>
   selected: boolean
@@ -69,7 +59,13 @@ const ArtistTableRow = ({ row, selected, onSelect }: ArtistTableRowProps) => {
               ? 'text-right tabular-nums'
               : ''
           } ${
-            cell.column.id === LOCKED_COLUMN_ID ? stickyCellClass(selected) : ''
+            cell.column.id === LOCKED_COLUMN_ID
+              ? `sticky left-0 z-10 border-r border-border ${
+                  selected
+                    ? 'bg-surface-selected'
+                    : 'bg-surface group-hover:bg-surface-hover'
+                }`
+              : ''
           }`}
         >
           {flexRender(cell.column.columnDef.cell, cell.getContext())}

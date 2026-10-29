@@ -1,11 +1,7 @@
 import 'server-only'
 import { getSql } from './db'
-import {
-  DEFAULT_DIRECTION,
-  DEFAULT_LIMIT,
-  DEFAULT_SORT,
-  DIRECTIONS
-} from './artist-query'
+import { DEFAULT_DIRECTION, DEFAULT_LIMIT, DEFAULT_SORT } from './artist-query'
+import { DIRECTIONS } from './params'
 import { SORT_FIELDS } from './artist-columns'
 import type { ArtistColumnId, ArtistSortField } from './artist-columns'
 import type { ArtistQuery, SortDirection } from './artist-query'

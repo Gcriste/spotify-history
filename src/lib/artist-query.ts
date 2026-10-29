@@ -7,27 +7,20 @@
  * the whitelists here means the route, the SQL and the hook all agree by
  * construction instead of by three copies of the same literals.
  *
- * The sort whitelist itself now lives in `./artist-columns`, derived from the
- * column catalog so that a column cannot be declared sortable in one place and
- * omitted from the other. It is re-exported here so the route and the hook
- * keep importing their contract from one module.
+ * Only what both sides genuinely need. The sort whitelist lives in
+ * `./artist-columns`, derived from the column catalog so a column cannot be
+ * declared sortable in one place and omitted from the other; the bounds a
+ * request is validated against live in `./params`, which is `server-only`
+ * because nothing in the browser consults them.
  */
 
 import type { ArtistSortField } from './artist-columns'
 
 export type { ArtistSortField } from './artist-columns'
-export { SORT_FIELDS } from './artist-columns'
 
 export type SortDirection = 'asc' | 'desc'
 
-export const DIRECTIONS: readonly SortDirection[] = ['asc', 'desc']
-
-/** Keeps a stray `?limit=99999` from trying to serialise the whole table. */
-export const MAX_LIMIT = 200
 export const DEFAULT_LIMIT = 50
-
-/** Long enough for any artist name; short enough that the param can't be abused. */
-export const MAX_SEARCH_LENGTH = 100
 
 /**
  * Matches the `artist_notes_body_length` check. Lives here, not in

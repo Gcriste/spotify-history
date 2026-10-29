@@ -1,7 +1,20 @@
+import 'server-only'
+import type { SortDirection } from './artist-query'
+
 /**
- * Search-param coercion shared by the route handlers. Pure functions over
- * strings, so no `server-only` marker.
+ * Search-param coercion and the bounds it enforces. Server-side only: these
+ * guard what a request may ask for, and nothing in the browser consults them.
+ * The values the client genuinely shares with the server -- the defaults it
+ * must agree on -- live in `./artist-query`.
  */
+
+/** Keeps a stray `?limit=99999` from trying to serialise the whole table. */
+export const MAX_LIMIT = 200
+
+/** Long enough for any artist name; short enough that the param can't be abused. */
+export const MAX_SEARCH_LENGTH = 100
+
+export const DIRECTIONS: readonly SortDirection[] = ['asc', 'desc']
 
 /**
  * Parses a query param into a bounded integer, ignoring junk.

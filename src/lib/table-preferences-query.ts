@@ -1,7 +1,10 @@
 /**
- * The saved-column-layout contract, shared by both sides of the wire. Free of
+ * The saved-column-layout wire format, shared by both sides. Free of
  * `server-only` because the route, the SQL module and the hook all need these
- * as values. Table-agnostic: the catalog is passed in.
+ * as values.
+ *
+ * Catalog-free on purpose: reconciling a stored layout against the artists
+ * catalog lives in `./artist-columns`, beside the catalog it reads.
  */
 
 export type ColumnPref = {
@@ -25,17 +28,6 @@ export type ColumnCatalogEntry = {
    */
   signedInOnly?: boolean
 }
-
-export type ColumnCatalog = {
-  readonly columns: readonly ColumnCatalogEntry[]
-  /** Old id -> current id. Kept indefinitely; see `mergeColumnConfig`. */
-  readonly renames: Readonly<Record<string, string>>
-}
-
-export type TableKey = 'artists'
-
-export const TABLE_KEYS: readonly TableKey[] = ['artists']
-export const DEFAULT_TABLE_KEY: TableKey = 'artists'
 
 /** Bumped only if a stored field changes MEANING. Catalog churn is the merge's job. */
 export const CONFIG_VERSION = 1
@@ -69,66 +61,6 @@ export const parseColumnPrefs = (value: unknown): ColumnPref[] | null => {
   }
 
   return prefs
-}
-
-export const defaultColumnPrefs = (catalog: ColumnCatalog): ColumnPref[] =>
-  catalog.columns.map(entry => ({
-    id: entry.id,
-    visible: entry.defaultVisible
-  }))
-
-/**
- * Reconciles a saved layout with the current catalog.
- *
- * TOTAL BY CONSTRUCTION: for any input the result holds every catalog id
- * exactly once, with at least one visible. That invariant is why `columnOrder`,
- * `columnVisibility`, the modal and `colSpan` need no defensive branches.
- *
- * Gained columns splice in beside their catalog neighbour rather than being
- * appended off the right edge; lost ones are dropped; renames are rewritten
- * first so they keep their position and visibility.
- */
-export const mergeColumnConfig = (
-  saved: readonly ColumnPref[] | null,
-  catalog: ColumnCatalog
-): ColumnPref[] => {
-  if (!saved || saved.length === 0) return defaultColumnPrefs(catalog)
-
-  const byId = new Map(catalog.columns.map(entry => [entry.id, entry]))
-  const placed = new Set<string>()
-  const merged: ColumnPref[] = []
-
-  for (const pref of saved) {
-    const id = catalog.renames[pref.id] ?? pref.id
-    const entry = byId.get(id)
-    if (!entry || placed.has(id)) continue
-
-    placed.add(id)
-    merged.push({ id, visible: entry.locked ? true : pref.visible })
-  }
-
-  // Nothing in common with the catalog -- no intent left to preserve.
-  if (merged.length === 0) return defaultColumnPrefs(catalog)
-
-  let anchorId: string | null = null
-
-  for (const entry of catalog.columns) {
-    if (placed.has(entry.id)) {
-      anchorId = entry.id
-      continue
-    }
-
-    const at =
-      anchorId === null ? 0 : merged.findIndex(pref => pref.id === anchorId) + 1
-
-    merged.splice(at, 0, { id: entry.id, visible: entry.defaultVisible })
-    placed.add(entry.id)
-    anchorId = entry.id
-  }
-
-  if (!merged.some(pref => pref.visible)) return defaultColumnPrefs(catalog)
-
-  return merged
 }
 
 /**

@@ -28,9 +28,9 @@ export const useArtistColumnPrefs = ({
 }: Options) => {
   const [configOpen, setConfigOpen] = useState(false)
 
-  const prefs = useColumnConfig(ownerKey, 'artists', enabled)
-  const applyColumns = useApplyColumnConfig(ownerKey, 'artists')
-  const saveColumns = useSaveColumnConfig(ownerKey, 'artists')
+  const prefs = useColumnConfig(ownerKey, enabled)
+  const applyColumns = useApplyColumnConfig(ownerKey)
+  const saveColumns = useSaveColumnConfig(ownerKey)
 
   const hiddenColumnIds = isSignedIn
     ? NO_HIDDEN_COLUMN_IDS

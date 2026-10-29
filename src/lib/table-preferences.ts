@@ -1,23 +1,24 @@
 import 'server-only'
 import { getSql } from './db'
 import { CONFIG_VERSION, parseColumnPrefs } from './table-preferences-query'
-import type { ColumnPref, TableKey } from './table-preferences-query'
+import type { ColumnPref } from './table-preferences-query'
 
 type DbRow = { config: unknown }
+
+const TABLE_KEY = 'artists'
 
 /**
  * Re-validated on the way out: a hand-edited row should degrade to "no saved
  * layout" rather than crash a public page.
  */
 export const selectColumnConfig = async (
-  userId: string,
-  tableKey: TableKey
+  userId: string
 ): Promise<ColumnPref[] | null> => {
   const sql = getSql()
 
   const rows = (await sql.query(
     'select config from table_preferences where user_id = $1 and table_key = $2',
-    [userId, tableKey]
+    [userId, TABLE_KEY]
   )) as DbRow[]
 
   const config = rows[0]?.config
@@ -28,7 +29,6 @@ export const selectColumnConfig = async (
 
 export const upsertColumnConfig = async (
   userId: string,
-  tableKey: TableKey,
   columns: ColumnPref[]
 ): Promise<void> => {
   const sql = getSql()
@@ -40,6 +40,6 @@ export const upsertColumnConfig = async (
      values ($1, $2, $3::jsonb, now())
      on conflict (user_id, table_key)
      do update set config = excluded.config, updated_at = now()`,
-    [userId, tableKey, JSON.stringify({ version: CONFIG_VERSION, columns })]
+    [userId, TABLE_KEY, JSON.stringify({ version: CONFIG_VERSION, columns })]
   )
 }

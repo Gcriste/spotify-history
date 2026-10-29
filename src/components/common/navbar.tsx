@@ -9,9 +9,9 @@ import { Button, Text } from '.'
 import { useUser } from '@/hooks/use-user'
 import { signOut } from '@/services/auth'
 
-// Module scope: plain strings, so no new prop identity on each render.
-const MENU_PANEL_CLASS =
-  'absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-md bg-surface py-1 shadow-lg ring-1 ring-white/10 focus:outline-none'
+// Hoisted because each is used on more than one element, not for performance:
+// string literals are primitives, so `react-perf` has nothing to say about
+// them either way.
 const MENU_ITEM_CLASS =
   'block w-full px-4 py-2 text-left text-base text-body transition duration-200 data-[focus]:bg-surface-hover data-[focus]:text-foreground'
 const MOBILE_ITEM_CLASS =
@@ -83,7 +83,7 @@ const Navbar = () => {
                 <Text>Hi, {displayName}</Text>
                 <FaChevronDown className="h-3 w-3" aria-hidden />
               </MenuButton>
-              <MenuItems className={MENU_PANEL_CLASS}>
+              <MenuItems className="absolute right-0 z-50 mt-2 w-44 origin-top-right rounded-md bg-surface py-1 shadow-lg ring-1 ring-white/10 focus:outline-none">
                 <MenuItem>
                   <Link href="/profile" className={MENU_ITEM_CLASS}>
                     Profile

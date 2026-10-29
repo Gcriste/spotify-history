@@ -4,24 +4,9 @@
  * column is declared once here plus one SQL expression in `./artists`.
  */
 
-import type {
-  ColumnCatalog,
-  ColumnCatalogEntry,
-  ColumnPref,
-  TableKey
-} from './table-preferences-query'
-import { defaultColumnPrefs } from './table-preferences-query'
+import type { ColumnCatalogEntry, ColumnPref } from './table-preferences-query'
 
-type ColumnGroup =
-  | 'Yours'
-  | 'Identity'
-  | 'Genres'
-  | 'Popularity'
-  | 'Reach'
-  | 'Catalog'
-  | 'Chart activity'
-
-export const COLUMN_GROUPS: readonly ColumnGroup[] = [
+export const COLUMN_GROUPS = [
   'Yours',
   'Identity',
   'Genres',
@@ -29,7 +14,9 @@ export const COLUMN_GROUPS: readonly ColumnGroup[] = [
   'Reach',
   'Catalog',
   'Chart activity'
-]
+] as const
+
+type ColumnGroup = (typeof COLUMN_GROUPS)[number]
 
 /**
  * Catalog order is the default column order. `defaultVisible` is the five
@@ -302,15 +289,58 @@ export const LOCKED_COLUMN_ID: ArtistColumnId =
   ARTIST_COLUMN_CATALOG.find(entry => 'locked' in entry && entry.locked)?.id ??
   'name'
 
-const ARTIST_CATALOG: ColumnCatalog = {
-  columns: ARTIST_COLUMN_CATALOG,
-  renames: {}
-}
+/** Old id -> current id. Kept indefinitely; see `mergeColumnConfig`. */
+const COLUMN_RENAMES: Readonly<Record<string, string>> = {}
 
-export const CATALOGS: Record<TableKey, ColumnCatalog> = {
-  artists: ARTIST_CATALOG
-}
+const defaultColumnPrefs = (): ColumnPref[] =>
+  ARTIST_COLUMN_CATALOG.map(entry => ({
+    id: entry.id,
+    visible: entry.defaultVisible
+  }))
 
 /** Evaluated once so the fallback identity stays stable across renders. */
-export const DEFAULT_ARTIST_COLUMN_PREFS: ColumnPref[] =
-  defaultColumnPrefs(ARTIST_CATALOG)
+export const DEFAULT_ARTIST_COLUMN_PREFS: ColumnPref[] = defaultColumnPrefs()
+
+export const mergeColumnConfig = (
+  saved: readonly ColumnPref[] | null
+): ColumnPref[] => {
+  if (!saved || saved.length === 0) return defaultColumnPrefs()
+
+  const byId = new Map<string, ColumnCatalogEntry>(
+    ARTIST_COLUMN_CATALOG.map(entry => [entry.id as string, entry])
+  )
+  const placed = new Set<string>()
+  const merged: ColumnPref[] = []
+
+  for (const pref of saved) {
+    const id = COLUMN_RENAMES[pref.id] ?? pref.id
+    const entry = byId.get(id)
+    if (!entry || placed.has(id)) continue
+
+    placed.add(id)
+    merged.push({ id, visible: entry.locked ? true : pref.visible })
+  }
+
+  // Nothing in common with the catalog -- no intent left to preserve.
+  if (merged.length === 0) return defaultColumnPrefs()
+
+  let anchorId: string | null = null
+
+  for (const entry of ARTIST_COLUMN_CATALOG) {
+    if (placed.has(entry.id)) {
+      anchorId = entry.id
+      continue
+    }
+
+    const at =
+      anchorId === null ? 0 : merged.findIndex(pref => pref.id === anchorId) + 1
+
+    merged.splice(at, 0, { id: entry.id, visible: entry.defaultVisible })
+    placed.add(entry.id)
+    anchorId = entry.id
+  }
+
+  if (!merged.some(pref => pref.visible)) return defaultColumnPrefs()
+
+  return merged
+}
