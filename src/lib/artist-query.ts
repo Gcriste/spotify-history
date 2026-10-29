@@ -4,7 +4,7 @@ export type { ArtistSortField } from './artist-columns'
 
 export type SortDirection = 'asc' | 'desc'
 
-export const DEFAULT_LIMIT = 50
+export const DEFAULT_LIMIT = 25
 
 export const NOTE_MAX_LENGTH = 2000
 

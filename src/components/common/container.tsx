@@ -3,7 +3,7 @@ import Text from './text'
 import Flex from './flex'
 
 type ContainerProps = PropsWithChildren & {
-  title: string
+  title?: string
   subtitle?: string
 }
 
@@ -14,9 +14,11 @@ const Container: FC<ContainerProps> = ({ title, subtitle, children }) => {
       gap="gap-8"
       className="mx-auto px-4 sm:px-6 lg:px-8 py-6"
     >
-      <Text variant="heading" size="xLarge">
-        {title}
-      </Text>
+      {title && (
+        <Text variant="heading" size="xLarge">
+          {title}
+        </Text>
+      )}
       {subtitle && (
         <Text variant="subheading" size="large">
           {subtitle}
