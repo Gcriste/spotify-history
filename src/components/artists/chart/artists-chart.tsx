@@ -76,7 +76,7 @@ const ArtistBar = ({
 
 type ArtistsChartProps = {
   page: ArtistPage
-  measures: ChartMeasure[]
+  measure: ChartMeasure
   isPlaceholderData: boolean
   selectedArtistId: string | undefined
   onSelect: (artist: ArtistRow) => void
@@ -84,14 +84,11 @@ type ArtistsChartProps = {
 
 const ArtistsChart = ({
   page,
-  measures,
+  measure,
   isPlaceholderData,
   selectedArtistId,
   onSelect
 }: ArtistsChartProps) => {
-  const measure =
-    measures.find(entry => entry.id === page.sort) ?? measures[0] ?? null
-
   const max = useMemo(() => {
     if (!measure) return 0
     let highest = 0

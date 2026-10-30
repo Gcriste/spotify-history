@@ -11,7 +11,6 @@ import {
   ToggleGroup
 } from '@/components/common'
 import { useArtists } from '@/hooks/use-artists'
-import { useUser } from '@/hooks/use-user'
 import type { ArtistRow } from '@/lib/artists'
 import ArtistsChart from './chart/artists-chart'
 import ArtistsTable from './table/artists-table'
@@ -42,8 +41,6 @@ const measureToConfig = (measure: ChartMeasure) => ({
 const ArtistsView = () => {
   const [selectedArtist, setSelectedArtist] = useState<ArtistRow | null>(null)
 
-  const { isLoading: sessionLoading } = useUser()
-
   const {
     query,
     sorting,
@@ -72,16 +69,11 @@ const ArtistsView = () => {
 
   const handleCloseDetail = useCallback(() => setSelectedArtist(null), [])
 
-  const handleChartSelect = useCallback(
-    (artist: ArtistRow) => setSelectedArtist(artist),
-    []
-  )
-
   if (error && !page) {
     return <Text variant="error">{error.message}</Text>
   }
 
-  if (isLoading || sessionLoading || prefs.isPending || !page) {
+  if (isLoading || prefs.isPending || !page) {
     return <Skeleton className="h-[60vh]" />
   }
 
@@ -150,10 +142,10 @@ const ArtistsView = () => {
         ) : (
           <ArtistsChart
             page={page}
-            measures={measures}
+            measure={measure}
             isPlaceholderData={isPlaceholderData}
             selectedArtistId={selectedArtist?.artistId}
-            onSelect={handleChartSelect}
+            onSelect={setSelectedArtist}
           />
         )}
 

@@ -90,6 +90,7 @@ const ModalTitle = ({ children, className = '' }: ModalSectionProps) => {
       className={`px-5 pb-3 pr-12 pt-5 text-lg font-semibold text-foreground ${className}`}
     >
       {children}
+      <hr className="mt-6 -ml-5 -mr-12" />
     </DialogTitle>
   )
 }
