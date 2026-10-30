@@ -152,6 +152,8 @@ const ArtistsView = () => {
             isPlaceholderData={isPlaceholderData}
             selectedArtistId={selectedArtist?.artistId}
             onSelect={setSelectedArtist}
+            sorting={sorting}
+            onSortingChange={handleSortingChange}
           />
         )}
 

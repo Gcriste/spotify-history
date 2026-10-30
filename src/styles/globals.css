@@ -1,8 +1,6 @@
 @tailwind base;
 @tailwind components;
-@tailwind utilities;
-
-/* Single source of truth for the palette. tailwind.config.ts reads these as
+@tailwind utilities;/* Single source of truth for the palette. tailwind.config.ts reads these as
    `rgb(var(--x) / <alpha-value>)`, so a light theme would be a second block
    rather than a rewrite. */
 :root {
@@ -62,4 +60,5 @@
   [type='radio'] {
     @apply bg-surface border-border-strong;
   }
+; /* Apply styles to links */
 }

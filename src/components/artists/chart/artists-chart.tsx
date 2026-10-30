@@ -6,6 +6,8 @@ import { ARTIST_COLUMN_LABELS } from '@/lib/artist-columns'
 import type { ArtistPage, ArtistRow } from '@/lib/artists'
 import { formatMeasure } from '../formatters'
 import type { ChartMeasure } from './use-chart-measure'
+import type { OnChangeFn, SortingState } from '@tanstack/react-table'
+import { FaSortDown, FaSortUp } from 'react-icons/fa'
 
 /** Rank, artist, bar track, value. Shared by the header and every row. */
 const ROW_GRID =
@@ -106,6 +108,8 @@ type ArtistsChartProps = {
   isPlaceholderData: boolean
   selectedArtistId: string | undefined
   onSelect: (artist: ArtistRow) => void
+  sorting: SortingState
+  onSortingChange: OnChangeFn<SortingState>
 }
 
 const ArtistsChart = ({
@@ -113,7 +117,9 @@ const ArtistsChart = ({
   measure,
   isPlaceholderData,
   selectedArtistId,
-  onSelect
+  onSelect,
+  sorting,
+  onSortingChange
 }: ArtistsChartProps) => {
   const max = useMemo(() => {
     if (!measure) return 0
@@ -125,6 +131,10 @@ const ArtistsChart = ({
     return highest
   }, [measure, page.rows])
 
+  const handleSorting = useCallback(() => {
+    onSortingChange([{ desc: !sorting[0].desc, id: sorting[0].id }])
+  }, [onSortingChange, sorting])
+
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="w-full rounded border border-border bg-surface">
@@ -134,7 +144,16 @@ const ArtistsChart = ({
           <span>#</span>
           <span>Artist</span>
           <span />
-          <span className="text-right">{measure.label}</span>
+          <span
+            onClick={handleSorting}
+            className="text-right hover:cursor-pointer flex justify-end"
+          >
+            <div className="flex items-center gap-2">
+              {measure.label}
+              {!sorting[0].desc && <FaSortUp aria-hidden />}
+              {sorting[0].desc && <FaSortDown aria-hidden />}
+            </div>
+          </span>
         </div>
 
         <div
