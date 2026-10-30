@@ -11,6 +11,32 @@ import type { ChartMeasure } from './use-chart-measure'
 const ROW_GRID =
   'grid w-full grid-cols-[2.75rem_minmax(0,11rem)_1fr_6rem] items-center gap-3'
 
+type CaptionProps = Pick<ArtistBarProps, 'max'> &
+  Pick<ArtistsChartProps, 'page' | 'measure'>
+
+const Caption = ({ max, measure, page }: CaptionProps) => {
+  const orderedBy = ARTIST_COLUMN_LABELS.get(page.sort)
+  const scale =
+    max > 0
+      ? `bars scaled to this page's largest, ${formatMeasure(measure.id, max)}.`
+      : `no ${measure.label.toLowerCase()} values on this page.`
+
+  const caption =
+    orderedBy === measure.label
+      ? `${measure.label}, ${
+          page.direction === 'desc' ? 'highest' : 'lowest'
+        } first — ${scale}`
+      : `Ordered by ${orderedBy}. Bars show ${measure.label}, ${scale}`
+
+  return (
+    page.total > 0 && (
+      <Text variant="caption" size="small">
+        {caption}
+      </Text>
+    )
+  )
+}
+
 type ArtistBarProps = {
   artist: ArtistRow
   rank: number
@@ -99,19 +125,6 @@ const ArtistsChart = ({
     return highest
   }, [measure, page.rows])
 
-  const orderedBy = ARTIST_COLUMN_LABELS.get(page.sort)
-  const scale =
-    max > 0
-      ? `bars scaled to this page's largest, ${formatMeasure(measure.id, max)}.`
-      : `no ${measure.label.toLowerCase()} values on this page.`
-
-  const caption =
-    orderedBy === measure.label
-      ? `${measure.label}, ${
-          page.direction === 'desc' ? 'highest' : 'lowest'
-        } first — ${scale}`
-      : `Ordered by ${orderedBy}. Bars show ${measure.label}, ${scale}`
-
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="w-full rounded border border-border bg-surface">
@@ -157,11 +170,7 @@ const ArtistsChart = ({
         </div>
       </div>
 
-      {page.total > 0 && (
-        <Text variant="caption" size="small">
-          {caption}
-        </Text>
-      )}
+      <Caption max={max} measure={measure} page={page} />
     </div>
   )
 }

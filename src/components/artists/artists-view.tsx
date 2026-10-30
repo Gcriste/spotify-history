@@ -5,7 +5,6 @@ import { FaChartBar, FaColumns, FaTable } from 'react-icons/fa'
 import {
   Button,
   Dropdown,
-  Flex,
   Pagination,
   Text,
   ToggleGroup
@@ -79,8 +78,8 @@ const ArtistsView = () => {
 
   return (
     <>
-      <Flex direction="col" gap="gap-4" className="w-full">
-        <Flex justify="between" align="center" className="w-full">
+      <div className="flex w-full flex-col items-start gap-4">
+        <div className="flex flex-col sm:flex-row w-full items-center justify-between gap-4">
           <input
             type="search"
             value={searchInput}
@@ -89,7 +88,7 @@ const ArtistsView = () => {
             aria-label="Search artists"
             className="w-full max-w-sm rounded border-border-strong text-sm focus:border-primary focus:ring-primary"
           />
-          <div className="flex items-center gap-2">
+          <div className="flex w-full max-w-sm items-center gap-2 sm:w-auto sm:max-w-none">
             {mode === 'Chart' && measures.length > 0 && (
               <Dropdown
                 options={measures}
@@ -98,13 +97,18 @@ const ArtistsView = () => {
                 optionToConfig={measureToConfig}
                 size="small"
                 ariaLabel="Chart measure"
-                className="w-40"
+                className="flex-1 sm:w-40 sm:flex-none"
               />
             )}
 
             {mode === 'Table' && (
-              <Button variant="outline" size="small" onClick={prefs.handleOpen}>
-                <span className="inline-flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="small"
+                onClick={prefs.handleOpen}
+                className="flex-1 sm:flex-none"
+              >
+                <span className="inline-flex items-center justify-center gap-2">
                   <FaColumns aria-hidden />
                   Edit Columns ({prefs.visibleColumnIds.length})
                 </span>
@@ -117,10 +121,12 @@ const ArtistsView = () => {
               onChange={handleModeChange}
               optionToConfig={modeToConfig}
               size="small"
+              fullWidth
               ariaLabel="Artists view"
+              className="flex-1 sm:w-auto sm:flex-none"
             />
           </div>
-        </Flex>
+        </div>
 
         {sortNotice && (
           <Text variant="caption" size="small">
@@ -150,7 +156,7 @@ const ArtistsView = () => {
         )}
 
         {page.total > 0 && (
-          <Flex direction="col" align="center" gap="gap-2" className="w-full">
+          <div className="flex w-full flex-col items-center gap-2">
             <Pagination
               currentPage={query.offset / query.limit + 1}
               totalPages={Math.ceil(page.total / page.limit)}
@@ -163,9 +169,9 @@ const ArtistsView = () => {
               {(page.offset + page.rows.length).toLocaleString()} of{' '}
               {page.total.toLocaleString()} artists
             </Text>
-          </Flex>
+          </div>
         )}
-      </Flex>
+      </div>
 
       {prefs.configOpen && (
         <ColumnConfigModal

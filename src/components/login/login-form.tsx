@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Button, Flex, Text } from '../common'
+import { Button, Text } from '../common'
 import { INPUT_CLASS } from '../common/form-field'
 import { signIn, signUp } from '@/services/auth'
 
@@ -80,7 +80,7 @@ const LoginForm = () => {
   )
 
   return (
-    <Flex direction="col" gap="gap-2" className="max-w-md">
+    <div className="flex max-w-md flex-col items-start gap-2">
       <Text variant="subheading" size="large">
         {isSignUp ? 'Create an account' : 'Welcome back'}
       </Text>
@@ -143,7 +143,7 @@ const LoginForm = () => {
 
         {formError && <Text variant="error">{formError}</Text>}
 
-        <Flex direction="col" gap="gap-2">
+        <div className="flex flex-col items-start gap-2">
           <Button type="submit" className="min-w-40" disabled={isPending}>
             {isPending
               ? 'Please wait...'
@@ -161,9 +161,9 @@ const LoginForm = () => {
               ? 'Already have an account? Sign in'
               : 'Need an account? Sign up'}
           </Button>
-        </Flex>
+        </div>
       </form>
-    </Flex>
+    </div>
   )
 }
 
